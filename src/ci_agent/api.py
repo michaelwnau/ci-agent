@@ -1,11 +1,9 @@
-import os
-import asyncio
 import importlib
-from typing import List, Optional
+import os
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from dotenv import load_dotenv
 
 from ci_agent.call_builder import build_call
 
@@ -16,11 +14,11 @@ app = FastAPI(title="CI Agent API")
 
 class AgentRequest(BaseModel):
     command: str
-    entities: Optional[List[str]] = None
-    entity: Optional[str] = None
-    criteria: Optional[List[str]] = None
-    topic: Optional[str] = None
-    urls: Optional[List[str]] = None
+    entities: list[str] | None = None
+    entity: str | None = None
+    criteria: list[str] | None = None
+    topic: str | None = None
+    urls: list[str] | None = None
     format: str = "markdown"
     tone: str = "analyst"
     length_hint: str = "standard"
@@ -73,7 +71,7 @@ async def run_agent(request: AgentRequest):
             return AgentResponse(output=result.final_output)
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e)) from e
 
 
 @app.get("/api/health")

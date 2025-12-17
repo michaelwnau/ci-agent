@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import os
 
+from .prompt import CI_META_LANGUAGE
 
-def generate_from_prompt(prompt: str) -> str:
+
+def generate_from_prompt(prompt: str, api_key: str | None = None) -> str:
     """Generate text from a prompt using Google Generative APIs (Gemini).
 
     Expects `GOOGLE_API_KEY` in the environment. Optionally accepts
@@ -23,9 +25,10 @@ def generate_from_prompt(prompt: str) -> str:
             "google.generativeai is not installed. Install with: pip install google-generativeai"
         ) from e
 
-    api_key = os.getenv("GOOGLE_API_KEY")
     if not api_key:
-        raise RuntimeError("GOOGLE_API_KEY not found in environment")
+        api_key = os.getenv("GOOGLE_API_KEY")
+    if not api_key:
+        raise RuntimeError("GOOGLE_API_KEY not found in environment or passed as argument")
 
     # Configure client
     try:
@@ -101,18 +104,18 @@ def generate_from_prompt(prompt: str) -> str:
             # a reasonable modern default. The ADK docs recommend using the
             # gemini-1.5 family; the GenerativeModel helper adds the
             # 'models/' prefix when needed.
-            model = os.getenv("GOOGLE_MODEL", "gemini-1.5")
+            model = os.getenv("GOOGLE_MODEL", "gemini-1.5-flash")
 
     # If the model is still None, pick a pragmatic default
     if not model:
-        model = "gemini-1.5"
+        model = "gemini-1.5-flash"
     # Prefer using the `GenerativeModel` helper when available. It provides
     # a consistent `generate_content` API that supports multimodal and chat
     # styles. Fall back to other helper functions if the installed client is
     # an older/newer variant.
     try:
         if hasattr(genai, "GenerativeModel"):
-            model_obj = genai.GenerativeModel(model)
+            model_obj = genai.GenerativeModel(model, system_instruction=CI_META_LANGUAGE)
             resp = model_obj.generate_content(prompt)
             # Prefer `.text` if available
             if hasattr(resp, "text") and resp.text:

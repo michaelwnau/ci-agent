@@ -1,9 +1,7 @@
 import argparse
-import asyncio
 
-from agents import Runner
-
-from ci_agent.agent import build_call, ci_agent
+from ci_agent.call_builder import build_call
+from ci_agent.google_adapter import generate_from_prompt
 
 
 def main():
@@ -41,8 +39,8 @@ def main():
         fmt=args.format,
         tone=args.tone,
     )
-    result = asyncio.run(Runner.run(ci_agent, user_input))
-    print(result.final_output)
+    result = generate_from_prompt(user_input)
+    print(result)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,3 @@
-from __future__ import annotations
-
-import asyncio
-import json
-
-from agents import Agent, GuardrailFunctionOutput, InputGuardrail, Runner, function_tool
-from pydantic import BaseModel
-
-from ci_agent.call_builder import build_call
-
 CI_META_LANGUAGE = """
 You are a competitive intelligence analyst. Follow the meta language below. If information is unknown,
 state assumptions explicitly and proceed.
@@ -79,64 +69,3 @@ Output:
 | Dimension | Acme Analytics | Beta Platforms |
 | …        | …              | …              |
 """
-
-
-class MatrixSpec(BaseModel):
-    entities: list[str]
-    criteria: list[str]
-
-
-@function_tool
-def validate_matrix_spec(spec: MatrixSpec) -> str:
-    """Validate matrix inputs and echo them back.
-    Args:
-        spec: JSON with 'entities' (>=2) and 'criteria' (>=1).
-    """
-    if len(spec.entities) < 2:
-        return json.dumps({"ok": False, "error": "Need at least two entities"})
-    if len(spec.criteria) < 1:
-        return json.dumps({"ok": False, "error": "Need at least one criterion"})
-    return json.dumps({"ok": True, "entities": spec.entities, "criteria": spec.criteria})
-
-
-class CIInputCheck(BaseModel):
-    is_ci: bool
-    why: str
-
-
-guardrail_agent = Agent(
-    name="CI Guardrail",
-    instructions="Classify if the input is a competitive-intelligence request; return JSON with is_ci and why.",
-    output_type=CIInputCheck,
-)
-
-
-async def input_guardrail(ctx, agent, input_data):
-    result = await Runner.run(guardrail_agent, input_data, context=ctx.context)
-    final = result.final_output_as(CIInputCheck)
-    return GuardrailFunctionOutput(output_info=final, tripwire_triggered=not final.is_ci)
-
-
-ci_agent = Agent(
-    name="CI Agent",
-    instructions=CI_META_LANGUAGE,
-    tools=[validate_matrix_spec],
-    input_guardrails=[InputGuardrail(guardrail_function=input_guardrail)],
-)
-
-
-async def demo():
-    user_input = build_call(
-        "CI_landscape",
-        entities=["Company A", "Company B", "Company C"],
-        urls=["https://example1.com", "https://example2.com", "https://example3.com"],
-        fmt="markdown",
-        length_hint="standard",
-        tone="analyst",
-    )
-    result = await Runner.run(ci_agent, user_input)
-    print(result.final_output)
-
-
-if __name__ == "__main__":
-    asyncio.run(demo())

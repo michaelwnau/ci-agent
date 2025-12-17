@@ -66,8 +66,8 @@ jobs:
 
       - name: Smoke prompt build
         run: |
-          python - <<'PY'
-          from ci_agent.agent import build_call
+          uv run python - <<'PY'
+          from ci_agent.call_builder import build_call
           print(build_call("CI_landscape", entities=["Company A", "Company B"], fmt="markdown"))
           PY
 

@@ -75,7 +75,8 @@ with st.sidebar:
             provided = [x.strip() for x in entities_raw.split(",") if x.strip()]
             if len(provided) == 1:
                 st.info(
-                    f"Comparing to default baseline: Market (single entity provided: {provided[0]})")
+                    f"Comparing to default baseline: Market (single entity provided: {provided[0]})"
+                )
 
     if cmd == "CI_matrix":
         criteria_raw = st.text_input(
@@ -196,4 +197,3 @@ with col_output:
             file_name=dl_name,
             mime="application/json" if fmt == "json" else "text/markdown",
         )
-

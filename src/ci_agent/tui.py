@@ -129,9 +129,7 @@ class TUIApp(App):
                 yield Checkbox("Allow assumptions", value=True, id="assumptions_checkbox")
 
                 yield Static("API Key", classes="label")
-                yield Input(
-                    placeholder="Google API Key", password=True, id="api_key_input"
-                )
+                yield Input(placeholder="Google API Key", password=True, id="api_key_input")
 
                 with Container(id="buttons_container"):
                     yield Button("Run Agent", id="run_button", variant="primary")

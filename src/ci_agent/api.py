@@ -13,6 +13,7 @@ load_dotenv()
 
 app = FastAPI(title="CI Agent API")
 
+
 class AgentRequest(BaseModel):
     command: str
     entities: Optional[List[str]] = None
@@ -25,8 +26,10 @@ class AgentRequest(BaseModel):
     length_hint: str = "standard"
     assumptions_ok: bool = True
 
+
 class AgentResponse(BaseModel):
     output: str
+
 
 @app.post("/api/run", response_model=AgentResponse)
 async def run_agent(request: AgentRequest):
@@ -51,6 +54,7 @@ async def run_agent(request: AgentRequest):
 
         if use_google:
             from ci_agent.google_adapter import generate_from_prompt
+
             # generate_from_prompt is likely sync, so we run it directly or in a threadpool if needed.
             # For now, assuming it's fast enough or we accept blocking.
             # If it's truly blocking and slow, we should use run_in_executor.
@@ -62,7 +66,7 @@ async def run_agent(request: AgentRequest):
             agents = importlib.import_module("agents")
             agent_module = importlib.import_module("ci_agent.agent")
             Runner = agents.Runner
-            
+
             # Run the agent
             # Runner.run is async
             result = await Runner.run(agent_module.ci_agent, user_input)
@@ -70,6 +74,7 @@ async def run_agent(request: AgentRequest):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.get("/api/health")
 def health_check():

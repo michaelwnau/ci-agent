@@ -5,25 +5,29 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ci-agent"
 version = "0.1.0"
-description = "Competitive Intelligence Agent using the OpenAI Agents SDK and Meta Language"
+description = "Competitive Intelligence Agent using the Google Gemini API and Meta Language"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{name = "Your Name", email = "you@example.com"}]
 dependencies = [
-  "openai-agents>=0.1.0",
+  "google-generativeai>=0.3.0",
   "pydantic>=2.6",
+  "fastapi>=0.100",
+  "uvicorn>=0.20",
 ]
+
+[project.scripts]
+cutout-cli = "ci_agent.cutout_cli:main"
 
 [project.optional-dependencies]
 ui = [
   "streamlit>=1.36",
+  "textual>=0.70",
 ]
 dev = [
   "ruff>=0.5.0",
   "pytest>=8",
-]
-google = [
-  "google-generativeai>=0.3.0",
+  "pytest-asyncio",
 ]
 
 [tool.ruff]
@@ -36,6 +40,7 @@ exclude = ["uv.lock", ".venv", "dist", "build"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+asyncio_mode = "auto"
 
 [tool.setuptools.packages.find]
 where = ["src"]

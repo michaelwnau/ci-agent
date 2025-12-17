@@ -1,13 +1,21 @@
 # CI Agent
 
+```
+██████╗██╗   ██╗████████╗ ██████╗ ██╗   ██╗████████╗
+██╔════╝██║   ██║╚══██╔══╝██╔═══██╗██║   ██║╚══██╔══╝
+██║     ██║   ██║   ██║   ██║   ██║██║   ██║   ██║   
+██║     ██║   ██║   ██║   ██║   ██║██║   ██║   ██║   
+╚██████╗╚██████╔╝   ██║   ╚██████╔╝╚██████╔╝   ██║   
+ ╚═════╝ ╚═════╝    ╚═╝    ╚═════╝  ╚═════╝    ╚═╝   
+```
+
 Competitive Intelligence Agent built around a meta-language for CI tasks, a Streamlit UI, simple Markdown for exportable reports,and reproducible dependency management with `uv`.
 
-Important change: this codebase has deprecated active use of Meta/OpenAI provider integrations and now prefers Google Generative (Gemini) integrations via the `google-generativeai` SDK / ADK where available. OpenAI-related code paths remain as legacy fallbacks in some places but are no longer the recommended or default runtime path.
+Important change: this codebase has deprecated active use of OpenAI provider integrations and now prefers Google Generative (Gemini) integrations via the `google-generativeai` SDK / ADK where available. OpenAI-related code paths remain as legacy fallbacks in some places but are no longer the recommended or default runtime path.
 
 ## Features
 
 1. Google Generative (Gemini) / ADK integration (preferred) for generation and agent workflows. The repo supports the `google-generativeai` SDK and uses `GenerativeModel.generate_content` where available. BYOK.
-2. (Legacy) OpenAI Agents SDK integration — kept for backward compatibility but deprecated. New development should use the Google path.
 2. Streamlit graphical interface to invoke agent commands.
 3. uv for fast, reproducible dependency resolution and virtual environments.
 4. ruff for lint and format checks in local and CI workflows.
@@ -28,11 +36,15 @@ ci-agent/
   src/
     ci_agent/
       __init__.py
-      agent.py
       cli.py
+      cutout_cli.py
+      google_adapter.py
+      prompt.py
       streamlit_app.py
+      tui.py
   tests/
     test_ci_agent.py
+    test_tui.py
   .github/
     workflows/
       ci.yml
@@ -44,7 +56,31 @@ ci-agent/
 - `uv` installed locally (we use `uv` to manage the project virtualenv and dependencies)
 - Podman (recommended for local container runs) or Docker (used by CI)
 - A Google Generative (Gemini) API key to enable the preferred runtime path. Add it locally to a `.env` file as `GOOGLE_API_KEY=your_key_here` and do NOT commit that file into the repo. If you have an ADK/enterprise setup, follow your org's auth guidance.
-- (Optional/legacy) An OpenAI-compatible key may still be present to exercise fallback code paths, but OpenAI usage is deprecated and not recommended for new runs.
+- `pnpm` installed globally (for frontend development)
+
+## Frontend Development
+
+The frontend is a Next.js application located in the `frontend` directory. We use `pnpm` for package management.
+
+### Setup
+
+```bash
+cd frontend
+pnpm install
+```
+
+### Running Locally
+
+```bash
+pnpm dev
+# Open http://localhost:3000
+```
+
+### Building
+
+```bash
+pnpm build
+```
 
 Important: This repository manages all project dependencies with `uv`. Prefer `uv` commands or the provided `make` targets so the `uv.lock` file remains authoritative and builds are reproducible. Avoid direct `pip install` for project dependencies unless explicitly instructed.
 
@@ -60,26 +96,10 @@ Recommended (creates `.venv` and syncs deps via `uv`):
 make setup
 ```
 
-If you want to install only the Google/Gemini SDK into the uv-managed environment (the `setup` target already installs all extras), you can run:
-
-Unix/macOS:
+To ensure all necessary CLI and UI dependencies are installed:
 
 ```bash
-UV_PROJECT_ENVIRONMENT=.venv uv sync --all-extras --dev
-UV_PROJECT_ENVIRONMENT=.venv uv pip install google-generativeai
-```
-
-Windows (PowerShell):
-
-```powershell
-powershell -ExecutionPolicy Bypass -Command "$env:UV_PROJECT_ENVIRONMENT='.venv'; uv sync --all-extras --dev"
-powershell -ExecutionPolicy Bypass -Command "$env:UV_PROJECT_ENVIRONMENT='.venv'; uv pip install google-generativeai"
-```
-
-Alternatively, if you prefer to install the optional extras via pip as a fallback (not recommended for regular development), you can run:
-
-```bash
-python -m pip install '.[google]'
+pip install -e '.[dev,ui]'
 ```
 
 2. Lint and test.
@@ -100,13 +120,21 @@ make run
 
 The CLI wraps the agent and builds a meta-language call based on arguments.
 
+To start the Textual TUI:
+
+```bash
+cutout-cli
+```
+
+To run a command directly via the CLI:
+
 ```bash
 python -m ci_agent.cli --cmd CI_landscape --entities "Company A" "Company B" "Company C" --format markdown --urls https://example1.com https://example2.com https://example3.com
 ```
 
 Adding URLs with the `--urls` flag provides specific sources for the agent to research, significantly improving the accuracy and factual basis of the analysis. The agent will primarily use information from these sources.
 
-Examples:
+Examples for the direct CLI (not TUI):
 
 ```bash
 python -m ci_agent.cli --cmd CI_compare --entities "Company A" "Company B" --format markdown --urls https://example1.com https://example2.com
@@ -168,7 +196,7 @@ make podman-build
 Run the container locally (exposes port 8501):
 
 ```bash
-export OPENAI_API_KEY=YOUR_KEY
+export GOOGLE_API_KEY=YOUR_KEY
 make container-run
 # or explicitly: make podman-run
 # Open http://localhost:8501
@@ -192,7 +220,6 @@ To enable GHCR pushes, ensure `packages: write` permission is available for the 
 This project now prefers Google Generative (Gemini) / ADK as the runtime for generation. Key points:
 
 - Primary (recommended) runtime: `google-generativeai` / ADK (Gemini) — the Streamlit UI and adapters will try to use `GOOGLE_API_KEY` and ADK/GenerativeModel APIs when enabled.
-- Legacy fallback: OpenAI/agents `Runner` integration is still present in `src/ci_agent/agent.py` for backward compatibility, but it is deprecated. The code attempts to lazily import the OpenAI/agents path only when Google is not requested.
 
 If you're migrating from an OpenAI-based run, set `GOOGLE_API_KEY` and prefer the Google ADK workflows. The adapter will attempt to discover a supported Gemini model via the SDK and pick an appropriate model (for example, `gemini-1.5` family) when `GOOGLE_MODEL` is not set.
 
@@ -212,9 +239,6 @@ If you're migrating from an OpenAI-based run, set `GOOGLE_API_KEY` and prefer th
   ```
 
 - If the adapter prints a model-not-found or 404 error, the SDK may be talking to an API version that no longer exposes older models (for example `gemini-1.0`). Set `GOOGLE_MODEL` to a supported model name or allow the adapter to discover a supported model via `list_models()`.
-- If you encounter OpenAI 401s or other OpenAI errors unexpectedly, ensure you either:
-  - Set `GOOGLE_API_KEY` and enable the Google integration in the Streamlit UI (preferred), or
-  - Remove any placeholder `OPENAI_API_KEY` from your environment to avoid accidental initialization of legacy OpenAI clients.
 
 - For JSON output, ensure the requested `format` is `json` and that the model instructions return valid JSON.
 

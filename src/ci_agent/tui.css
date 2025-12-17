@@ -1,0 +1,67 @@
+/* src/ci_agent/tui.css */
+
+#main_container {
+    layout: horizontal;
+}
+
+#config_pane {
+    width: 30%;
+    padding: 1;
+    border-right: solid $primary;
+}
+
+#output_container {
+    width: 70%;
+    /* padding: 1; - Remove this general padding */
+    layout: vertical;
+}
+
+#download_container {
+    layout: horizontal;
+    align: center middle;
+    padding: 0 1; /* Add horizontal padding of 1 (approx 2px per Textual unit) */
+    margin-bottom: 0; /* Remove any default margin below the container */
+}
+
+#output_tabs {
+    height: 1fr;
+    padding: 0 1; /* Add horizontal padding to align with download container */
+    margin-top: 0; /* Remove any default margin above the tabs */
+}
+
+#download_path_input {
+    width: 1fr; /* Let it take available space */
+    margin-right: 1;
+    padding: 0 1; /* Internal padding */
+}
+
+#download_button {
+    width: auto; /* Let button size itself */
+    max-width: 20; /* Keep max width for button */
+    padding: 0 2; /* Internal padding */
+}
+
+.label {
+    margin-top: 1;
+    text-style: bold;
+}
+
+#buttons_container {
+    layout: horizontal;
+    align: center middle;
+    margin-top: 1;
+}
+
+#run_button {
+    margin-right: 1;
+}
+
+.hidden {
+    display: none;
+}
+
+#cutout_header {
+    text-align: center;
+    background: $primary;
+    color: $text;
+}

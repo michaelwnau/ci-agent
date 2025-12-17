@@ -1,4 +1,5 @@
 import argparse
+
 from ci_agent.call_builder import build_call
 from ci_agent.google_adapter import generate_from_prompt
 

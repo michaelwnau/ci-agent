@@ -1,18 +1,18 @@
 from textual.app import App, ComposeResult
 from textual.containers import Container, VerticalScroll
+from textual.reactive import reactive
 from textual.widgets import (
-    Header,
-    Footer,
-    Static,
-    Select,
-    Input,
-    Checkbox,
     Button,
+    Checkbox,
+    Footer,
+    Header,
+    Input,
+    Markdown,
+    Select,
+    Static,
     TabbedContent,
     TabPane,
-    Markdown,
 )
-from textual.reactive import reactive
 
 from ci_agent.call_builder import build_call
 from ci_agent.google_adapter import generate_from_prompt

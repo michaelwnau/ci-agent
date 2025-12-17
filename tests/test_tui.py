@@ -1,5 +1,6 @@
-import pytest
 import os
+
+import pytest
 from textual.pilot import Pilot
 
 from ci_agent.tui import TUIApp
@@ -51,7 +52,7 @@ async def test_download_button(pilot: Pilot):
     assert os.path.exists(test_path)
 
     # Check the file content
-    with open(test_path, "r") as f:
+    with open(test_path) as f:
         content = f.read()
     assert content == test_output
 

@@ -4,30 +4,77 @@ from textual.reactive import reactive
 from textual.widgets import (
     Button,
     Checkbox,
+    DirectoryTree,
     Footer,
     Header,
     Input,
     Markdown,
+    MarkdownViewer,
     Select,
     Static,
     TabbedContent,
     TabPane,
 )
+from textual.screen import ModalScreen
+from textual.message import Message
 
 from ci_agent.call_builder import build_call
 from ci_agent.google_adapter import generate_from_prompt
 
 
-class TUIApp(App):
+class DirectoryPicker(ModalScreen[str]):
+    """Modal screen for selecting a directory."""
+    
+    def compose(self) -> ComposeResult:
+        yield Static("Select Download Directory:", id="picker_label")
+        yield DirectoryTree("./", id="directory_tree")
+        with Container(id="picker_buttons"):
+            yield Button("Select", id="select_picker", variant="primary")
+            yield Button("Cancel", id="cancel_picker")
+
+    def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
+        """Called when a file is selected."""
+        self.dismiss(str(event.path))
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "cancel_picker":
+            self.dismiss(None)
+        elif event.button.id == "select_picker":
+            # If the user clicks select, try to use the selected node from the tree
+            tree = self.query_one("#directory_tree")
+            if tree.cursor_node and tree.cursor_node.data:
+                 path = tree.cursor_node.data.path
+                 self.dismiss(str(path))
+            else:
+                 self.notify("Please select a file or directory.", severity="warning")
+
+
+class PathInput(Input):
+    """Input that emits a message when clicked."""
+    
+    class Clicked(Message):
+        """Message emitted when the input is clicked."""
+        def __init__(self, input_widget: "PathInput") -> None:
+            self.input_widget = input_widget
+            super().__init__()
+
+    def on_click(self) -> None:
+        self.post_message(self.Clicked(self))
+
+
+class CUTOUT(App):
     """A Textual app for the CI Agent."""
 
     CSS_PATH = "tui.css"
+    TITLE = "CUTOUT - © zCore Group 2025. https://zcoregroup.com/"
 
     BINDINGS = [
         ("d", "toggle_dark", "Toggle dark mode"),
         ("ctrl+r", "run_agent", "Run Agent"),
         ("ctrl+c", "quit", "Quit"),
     ]
+
+    # ... (rest of class body omitted for brevity, logic remains same)
 
     # --- Reactive attributes for state management ---
     command: str = reactive("CI_landscape")
@@ -44,20 +91,24 @@ class TUIApp(App):
     prompt: str = reactive("")
     output: str = reactive("")
     is_running: bool = reactive(False)
+    download_path: str = reactive("cutout_report.md")
+    report_content: str = reactive("")
 
     def __init__(self):
         super().__init__()
         self.dark = False
 
     def compose(self) -> ComposeResult:
-        """Create child widgets for the app."""
+        # ... (Header and Main Container same until output container)
         yield Static(
-            """██████╗██╗   ██╗████████╗ ██████╗ ██╗   ██╗████████╗
+"""
+ ██████╗██╗   ██╗████████╗ ██████╗ ██╗   ██╗████████╗
 ██╔════╝██║   ██║╚══██╔══╝██╔═══██╗██║   ██║╚══██╔══╝
 ██║     ██║   ██║   ██║   ██║   ██║██║   ██║   ██║   
 ██║     ██║   ██║   ██║   ██║   ██║██║   ██║   ██║   
 ╚██████╗╚██████╔╝   ██║   ╚██████╔╝╚██████╔╝   ██║   
- ╚═════╝ ╚═════╝    ╚═╝    ╚═════╝  ╚═════╝    ╚═╝   """,
+ ╚═════╝ ╚═════╝    ╚═╝    ╚═════╝  ╚═════╝    ╚═╝   
+""",
             id="cutout_header",
         )
         yield Header()
@@ -137,19 +188,27 @@ class TUIApp(App):
 
             with Container(id="output_container"):
                 with Container(id="download_container"):
-                    yield Input(placeholder="Download path...", id="download_path_input")
+                    # Use PathInput here
+                    yield PathInput(placeholder="Click to select download path...", id="download_path_input")
                     yield Button("Download", id="download_button", variant="default")
+                    yield Button("Add to Report", id="add_to_report_button")
                 with TabbedContent(id="output_tabs"):
                     with TabPane("Prompt", id="prompt_tab"):
                         yield Markdown("", id="prompt_display")
                     with TabPane("Output", id="output_tab"):
-                        with VerticalScroll(id="output_scroll"):
-                            yield Markdown("", id="output_display")
+                        # Replaced VerticalScroll + Markdown with MarkdownViewer
+                        yield MarkdownViewer("", show_table_of_contents=True, id="output_display")
+                    with TabPane("Report", id="report_tab"):
+                        yield MarkdownViewer("", show_table_of_contents=True, id="report_display")
 
+        # Footer needs to be yielded outside containers to be visible at bottom
         yield Footer()
+
+    # ... (Keep on_mount, watch_command, on_select_changed, on_input_changed, on_checkbox_changed, on_path_input_clicked, on_button_pressed, action_download, update_prompt_display, action_run_agent)
 
     def on_mount(self) -> None:
         """Called when the app is mounted."""
+        self.theme = "gruvbox"
         self.watch_command(self.command)
 
     def watch_command(self, new_command: str) -> None:
@@ -193,13 +252,20 @@ class TUIApp(App):
             self.urls = [u.strip() for u in event.value.split(",")]
         elif event.input.id == "api_key_input":
             self.api_key = event.value
-        elif event.input.id == "download_path_input":
-            self.download_path = event.value
 
     def on_checkbox_changed(self, event: Checkbox.Changed) -> None:
         """Handle checkbox changes."""
         if event.checkbox.id == "assumptions_checkbox":
             self.assumptions_ok = event.value
+    
+    def on_path_input_clicked(self, message: PathInput.Clicked) -> None:
+        """Handle clicks on the path input."""
+        def set_path(path: str | None) -> None:
+            if path:
+                self.download_path = path
+                self.query_one("#download_path_input").value = path
+        
+        self.push_screen(DirectoryPicker(), set_path)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         """Handle button presses."""
@@ -209,22 +275,88 @@ class TUIApp(App):
             self.action_clear()
         elif event.button.id == "download_button":
             self.action_download()
+        elif event.button.id == "add_to_report_button":
+            self.action_add_to_report()
 
     def action_download(self) -> None:
         """Download the output to a file."""
-        if self.output:
-            path = self.query_one("#download_path_input").value or "cutout_report.md"
-            try:
-                with open(path, "w") as f:
-                    f.write(self.output)
-                self.notify(f"Report downloaded to {path}")
-            except Exception as e:
-                self.notify(f"Error downloading report: {e}", severity="error")
+        if self.output or self.report_content:
+            # Prefer saving report content if active tab is report
+            active_tab = self.query_one("#output_tabs").active
+            content_to_save = self.report_content if active_tab == "report_tab" else self.output
+            if not content_to_save and active_tab == "report_tab":
+                content_to_save = self.output
+
+            if content_to_save:
+                path = self.download_path or "cutout_report.md"
+                try:
+                    with open(path, "w") as f:
+                        f.write(content_to_save)
+                    self.notify(f"Report downloaded to {path}")
+                except Exception as e:
+                    self.notify(f"Error downloading report: {e}", severity="error")
+            else:
+                 self.notify("No content to download.", severity="warning")
         else:
             self.notify("No output to download.", severity="warning")
+    
+    def action_add_to_report(self) -> None:
+        """Add the current output to the report tab."""
+        if not self.output:
+            self.notify("No output to add to report.", severity="warning")
+            return
+        
+        if self.report_content:
+            self.report_content += "\n\n---\n\n"
+        
+        # Add a header for the new section based on command
+        self.report_content += f"# Output for {self.command}\n\n{self.output}"
+        
+        self.query_one("#report_display").document.update(self.report_content)
+        self.notify("Added output to Report tab.")
+
+    def update_prompt_display(self) -> None:
+        """Update the prompt display with current settings."""
+        details = (
+            f"**Command:** {self.command}\n"
+            f"**Entity:** {self.entity}\n"
+            f"**Entities:** {', '.join(self.entities)}\n"
+            f"**Criteria:** {', '.join(self.criteria)}\n"
+            f"**Topic:** {self.topic}\n"
+            f"**URLs:** {', '.join(self.urls)}\n"
+            f"**Format:** {self.fmt}\n"
+            f"**Tone:** {self.tone}\n"
+            f"**Length Hint:** {self.length_hint}\n"
+            f"**Assumptions Allowed:** {self.assumptions_ok}\n\n"
+            f"---\n\n"
+            f"**Generated Prompt:**\n\n"
+            f"{self.prompt}"
+        )
+        self.query_one("#prompt_display").update(details)
 
     def action_run_agent(self) -> None:
         """Run the agent."""
+        # Validation
+        if self.command in {"CI_section", "CI_summary", "CI_playbook", "CI_price_band"} and not self.entity:
+             self.notify(f"Command '{self.command}' requires an Entity.", severity="error")
+             return
+        
+        if self.command in {"CI_compare", "CI_landscape", "CI_matrix"}:
+            if not self.entities:
+                 self.notify(f"Command '{self.command}' requires Entities.", severity="error")
+                 return
+            if self.command == "CI_matrix" and not self.criteria:
+                 self.notify(f"Command '{self.command}' requires Criteria.", severity="error")
+                 return
+
+        if self.command == "CI_signals" and not self.topic:
+             self.notify(f"Command '{self.command}' requires a Topic.", severity="error")
+             return
+
+        if not self.api_key:
+             self.notify("Please enter a Google API Key.", severity="error")
+             return
+
         self.prompt = build_call(
             self.command,
             entities=self.entities,
@@ -237,7 +369,7 @@ class TUIApp(App):
             tone=self.tone,
             assumptions_ok=self.assumptions_ok,
         )
-        self.query_one("#prompt_display").update(self.prompt)
+        self.update_prompt_display()
         self.query_one("#output_tabs").active = "prompt_tab"
         self.run_worker(self.get_output)
 
@@ -256,6 +388,7 @@ class TUIApp(App):
         self.api_key = ""
         self.prompt = ""
         self.output = ""
+        self.report_content = ""
         self.query_one("#entity_input").value = ""
         self.query_one("#entities_input").value = ""
         self.query_one("#criteria_input").value = ""
@@ -263,20 +396,24 @@ class TUIApp(App):
         self.query_one("#urls_input").value = ""
         self.query_one("#api_key_input").value = ""
         self.query_one("#download_path_input").value = ""
-        self.query_one("#prompt_display").update("")
-        self.query_one("#output_display").update("")
+        self.update_prompt_display()
+        # MarkdownViewer does not have update, use document.update
+        self.query_one("#output_display").document.update("")
+        self.query_one("#report_display").document.update("")
 
     async def get_output(self) -> None:
         """Get the output from the agent."""
         self.is_running = True
         self.query_one("#run_button").disabled = True
-        self.query_one("#output_display").update("Running agent...")
+        self.query_one("#output_tabs").active = "output_tab" 
+        # MarkdownViewer does not have update, use document.update
+        self.query_one("#output_display").document.update("Thinking...\n\n(This may take a few moments via the Google API)")
+        
         try:
             self.output = generate_from_prompt(self.prompt, api_key=self.api_key)
-            self.query_one("#output_display").update(self.output)
-            self.query_one("#output_tabs").active = "output_tab"
+            self.query_one("#output_display").document.update(self.output)
         except Exception as e:
-            self.query_one("#output_display").update(f"An error occurred: {e}")
+            self.query_one("#output_display").document.update(f"An error occurred: {e}")
         finally:
             self.is_running = False
             self.query_one("#run_button").disabled = False
@@ -287,5 +424,5 @@ class TUIApp(App):
 
 
 if __name__ == "__main__":
-    app = TUIApp()
+    app = CUTOUT()
     app.run()

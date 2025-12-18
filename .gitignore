@@ -90,3 +90,5 @@ Desktop.ini
 *.msi
 *.msm
 *.msp
+
+node_modules

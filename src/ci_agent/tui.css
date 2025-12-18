@@ -12,33 +12,57 @@
 
 #output_container {
     width: 70%;
-    /* padding: 1; - Remove this general padding */
+    padding: 0;
     layout: vertical;
 }
 
 #download_container {
     layout: horizontal;
     align: center middle;
-    padding: 0 1; /* Add horizontal padding of 1 (approx 2px per Textual unit) */
-    margin-bottom: 0; /* Remove any default margin below the container */
+    padding: 1 1;
+    border-bottom: solid $primary;
+    height: auto;
 }
 
 #output_tabs {
     height: 1fr;
-    padding: 0 1; /* Add horizontal padding to align with download container */
-    margin-top: 0; /* Remove any default margin above the tabs */
+    padding: 0;
+    margin-top: 0;
 }
 
 #download_path_input {
-    width: 1fr; /* Let it take available space */
+    width: 2fr;
+    /* More space for path */
     margin-right: 1;
-    padding: 0 1; /* Internal padding */
+    padding: 0 1;
+}
+
+#download_dir_input {
+    width: 2fr;
+    margin-right: 1;
+    padding: 0 1;
+}
+
+#filename_input {
+    width: 1fr;
+    margin-right: 1;
+    padding: 0 1;
 }
 
 #download_button {
-    width: auto; /* Let button size itself */
-    max-width: 20; /* Keep max width for button */
-    padding: 0 2; /* Internal padding */
+    width: auto;
+    /* Let button size itself */
+    max-width: 20;
+    /* Keep max width for button */
+    padding: 0 2;
+    /* Internal padding */
+}
+
+#add_to_report_button {
+    width: auto;
+    max-width: 20;
+    padding: 0 2;
+    margin-left: 1;
 }
 
 .label {
@@ -64,4 +88,30 @@
     text-align: center;
     background: $primary;
     color: $text;
+}
+
+DirectoryPicker {
+    align: center middle;
+}
+
+DirectoryPicker>#directory_tree {
+    width: 60%;
+    height: 60%;
+    border: solid $primary;
+    background: $surface;
+}
+
+#picker_label {
+    width: 60%;
+    text-align: center;
+    margin-bottom: 1;
+    background: $surface;
+    color: $text;
+}
+
+#picker_buttons {
+    width: 60%;
+    height: auto;
+    align: center middle;
+    margin-top: 1;
 }

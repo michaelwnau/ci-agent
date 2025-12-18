@@ -1,7 +1,7 @@
 # CI Agent
 
 ```
-██████╗██╗   ██╗████████╗ ██████╗ ██╗   ██╗████████╗
+ ██████╗██╗   ██╗████████╗ ██████╗ ██╗   ██╗████████╗
 ██╔════╝██║   ██║╚══██╔══╝██╔═══██╗██║   ██║╚══██╔══╝
 ██║     ██║   ██║   ██║   ██║   ██║██║   ██║   ██║   
 ██║     ██║   ██║   ██║   ██║   ██║██║   ██║   ██║   
@@ -9,14 +9,14 @@
  ╚═════╝ ╚═════╝    ╚═╝    ╚═════╝  ╚═════╝    ╚═╝   
 ```
 
-Competitive Intelligence Agent built around a meta-language for CI tasks, a Streamlit UI, simple Markdown for exportable reports,and reproducible dependency management with `uv`.
+Competitive Intelligence Agent built around a meta-language for CI tasks, a Textual TUI, simple Markdown for exportable reports,and reproducible dependency management with `uv`.
 
 Important change: this codebase has deprecated active use of OpenAI provider integrations and now prefers Google Generative (Gemini) integrations via the `google-generativeai` SDK / ADK where available. OpenAI-related code paths remain as legacy fallbacks in some places but are no longer the recommended or default runtime path.
 
 ## Features
 
 1. Google Generative (Gemini) / ADK integration (preferred) for generation and agent workflows. The repo supports the `google-generativeai` SDK and uses `GenerativeModel.generate_content` where available. BYOK.
-2. Streamlit graphical interface to invoke agent commands.
+2. Textual TUI for interactive terminal experience.
 3. uv for fast, reproducible dependency resolution and virtual environments.
 4. ruff for lint and format checks in local and CI workflows.
 5. Dockerfile with multi-stage build and non-root runtime.
@@ -40,8 +40,8 @@ ci-agent/
       cutout_cli.py
       google_adapter.py
       prompt.py
-      streamlit_app.py
       tui.py
+      tui.css
   tests/
     test_ci_agent.py
     test_tui.py
@@ -56,31 +56,6 @@ ci-agent/
 - `uv` installed locally (we use `uv` to manage the project virtualenv and dependencies)
 - Podman (recommended for local container runs) or Docker (used by CI)
 - A Google Generative (Gemini) API key to enable the preferred runtime path. Add it locally to a `.env` file as `GOOGLE_API_KEY=your_key_here` and do NOT commit that file into the repo. If you have an ADK/enterprise setup, follow your org's auth guidance.
-- `pnpm` installed globally (for frontend development)
-
-## Frontend Development
-
-The frontend is a Next.js application located in the `frontend` directory. We use `pnpm` for package management.
-
-### Setup
-
-```bash
-cd frontend
-pnpm install
-```
-
-### Running Locally
-
-```bash
-pnpm dev
-# Open http://localhost:3000
-```
-
-### Building
-
-```bash
-pnpm build
-```
 
 Important: This repository manages all project dependencies with `uv`. Prefer `uv` commands or the provided `make` targets so the `uv.lock` file remains authoritative and builds are reproducible. Avoid direct `pip install` for project dependencies unless explicitly instructed.
 
@@ -96,10 +71,10 @@ Recommended (creates `.venv` and syncs deps via `uv`):
 make setup
 ```
 
-To ensure all necessary CLI and UI dependencies are installed:
+To ensure all necessary CLI and TUI dependencies are installed:
 
 ```bash
-pip install -e '.[dev,ui]'
+pip install -e '.[dev]'
 ```
 
 2. Lint and test.
@@ -109,11 +84,10 @@ make lint
 make test
 ```
 
-3. Run the Streamlit UI.
+3. Run the TUI.
 
 ```bash
-make run
-# Open http://localhost:8501
+cutout-cli
 ```
 
 ## Command-line Usage
@@ -143,16 +117,6 @@ python -m ci_agent.cli --cmd CI_signals --topic "AI-enabled knowledge management
 python -m ci_agent.cli --cmd CI_playbook --entity "Company A" --urls https://example1.com
 ```
 
-## Streamlit UI
-
-Run locally:
-
-```bash
-make run
-```
-
-In the UI, select a command, provide entities or topic, choose output format, and run. JSON output will render as structured JSON when valid. Markdown is the default.
-
 ## Docker
 
 Build the image:
@@ -166,12 +130,12 @@ Run the container (preferred: configure `GOOGLE_API_KEY` in your environment or 
 ```bash
 # Unix/macOS
 export GOOGLE_API_KEY=YOUR_GOOGLE_KEY
-make docker-run
-# Open http://localhost:8501
+docker run -it ci-agent:latest
+# 
 
 # Windows PowerShell
 $env:GOOGLE_API_KEY = 'YOUR_GOOGLE_KEY'
-make docker-run
+docker run -it ci-agent:latest
 ```
 
 Note: The repository previously recommended `OPENAI_API_KEY` in some examples; that usage is deprecated. If you need to exercise legacy OpenAI paths, set `OPENAI_API_KEY`, but prefer `GOOGLE_API_KEY` for current development.
@@ -193,13 +157,12 @@ Or explicitly with Podman:
 make podman-build
 ```
 
-Run the container locally (exposes port 8501):
+Run the container locally:
 
 ```bash
 export GOOGLE_API_KEY=YOUR_KEY
 make container-run
 # or explicitly: make podman-run
-# Open http://localhost:8501
 ```
 
 Note: GitHub Actions CI in `.github/workflows/ci.yml` continues to use Docker buildx and the docker/* actions for image build/publish. The Makefile keeps `docker-build` and `docker-run` targets for CI and Docker users.

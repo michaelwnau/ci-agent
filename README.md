@@ -11,7 +11,7 @@
 
 Competitive Intelligence Agent built around a meta-language for CI tasks, featuring a high-fidelity **Textual TUI**, simple Markdown for exportable reports, and deterministic dependency management with `uv`.
 
-## 🖥️ Primary Interface: Textual TUI
+## Primary Interface: Textual TUI
 
 The **Textual TUI** (`cutout-cli`) is the primary way to interact with the CI Agent. It provides a rich, dashboard-like experience in your terminal:
 - **Interactive Configuration**: Real-time validation and dynamic field visibility based on the selected CI command.

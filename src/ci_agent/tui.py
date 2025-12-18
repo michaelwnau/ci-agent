@@ -1,6 +1,8 @@
 from textual.app import App, ComposeResult
 from textual.containers import Container, VerticalScroll
+from textual.message import Message
 from textual.reactive import reactive
+from textual.screen import ModalScreen
 from textual.widgets import (
     Button,
     Checkbox,
@@ -15,8 +17,6 @@ from textual.widgets import (
     TabbedContent,
     TabPane,
 )
-from textual.screen import ModalScreen
-from textual.message import Message
 
 from ci_agent.call_builder import build_call
 from ci_agent.google_adapter import generate_from_prompt

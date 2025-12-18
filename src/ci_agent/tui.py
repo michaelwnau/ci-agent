@@ -1,6 +1,8 @@
 from textual.app import App, ComposeResult
 from textual.containers import Container, VerticalScroll
+from textual.message import Message
 from textual.reactive import reactive
+from textual.screen import ModalScreen
 from textual.widgets import (
     Button,
     Checkbox,
@@ -15,8 +17,6 @@ from textual.widgets import (
     TabbedContent,
     TabPane,
 )
-from textual.screen import ModalScreen
-from textual.message import Message
 
 from ci_agent.call_builder import build_call
 from ci_agent.google_adapter import generate_from_prompt
@@ -24,7 +24,7 @@ from ci_agent.google_adapter import generate_from_prompt
 
 class DirectoryPicker(ModalScreen[str]):
     """Modal screen for selecting a directory."""
-    
+
     def compose(self) -> ComposeResult:
         yield Static("Select Download Directory:", id="picker_label")
         yield DirectoryTree("./", id="directory_tree")
@@ -43,17 +43,18 @@ class DirectoryPicker(ModalScreen[str]):
             # If the user clicks select, try to use the selected node from the tree
             tree = self.query_one("#directory_tree")
             if tree.cursor_node and tree.cursor_node.data:
-                 path = tree.cursor_node.data.path
-                 self.dismiss(str(path))
+                path = tree.cursor_node.data.path
+                self.dismiss(str(path))
             else:
-                 self.notify("Please select a file or directory.", severity="warning")
+                self.notify("Please select a file or directory.", severity="warning")
 
 
 class PathInput(Input):
     """Input that emits a message when clicked."""
-    
+
     class Clicked(Message):
         """Message emitted when the input is clicked."""
+
         def __init__(self, input_widget: "PathInput") -> None:
             self.input_widget = input_widget
             super().__init__()
@@ -101,7 +102,7 @@ class CUTOUT(App):
     def compose(self) -> ComposeResult:
         # ... (Header and Main Container same until output container)
         yield Static(
-"""
+            """
  ██████╗██╗   ██╗████████╗ ██████╗ ██╗   ██╗████████╗
 ██╔════╝██║   ██║╚══██╔══╝██╔═══██╗██║   ██║╚══██╔══╝
 ██║     ██║   ██║   ██║   ██║   ██║██║   ██║   ██║   
@@ -189,7 +190,9 @@ class CUTOUT(App):
             with Container(id="output_container"):
                 with Container(id="download_container"):
                     # Use PathInput here
-                    yield PathInput(placeholder="Click to select download path...", id="download_path_input")
+                    yield PathInput(
+                        placeholder="Click to select download path...", id="download_path_input"
+                    )
                     yield Button("Download", id="download_button", variant="default")
                     yield Button("Add to Report", id="add_to_report_button")
                 with TabbedContent(id="output_tabs"):
@@ -257,14 +260,15 @@ class CUTOUT(App):
         """Handle checkbox changes."""
         if event.checkbox.id == "assumptions_checkbox":
             self.assumptions_ok = event.value
-    
+
     def on_path_input_clicked(self, message: PathInput.Clicked) -> None:
         """Handle clicks on the path input."""
+
         def set_path(path: str | None) -> None:
             if path:
                 self.download_path = path
                 self.query_one("#download_path_input").value = path
-        
+
         self.push_screen(DirectoryPicker(), set_path)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -296,22 +300,22 @@ class CUTOUT(App):
                 except Exception as e:
                     self.notify(f"Error downloading report: {e}", severity="error")
             else:
-                 self.notify("No content to download.", severity="warning")
+                self.notify("No content to download.", severity="warning")
         else:
             self.notify("No output to download.", severity="warning")
-    
+
     def action_add_to_report(self) -> None:
         """Add the current output to the report tab."""
         if not self.output:
             self.notify("No output to add to report.", severity="warning")
             return
-        
+
         if self.report_content:
             self.report_content += "\n\n---\n\n"
-        
+
         # Add a header for the new section based on command
         self.report_content += f"# Output for {self.command}\n\n{self.output}"
-        
+
         self.query_one("#report_display").document.update(self.report_content)
         self.notify("Added output to Report tab.")
 
@@ -337,25 +341,28 @@ class CUTOUT(App):
     def action_run_agent(self) -> None:
         """Run the agent."""
         # Validation
-        if self.command in {"CI_section", "CI_summary", "CI_playbook", "CI_price_band"} and not self.entity:
-             self.notify(f"Command '{self.command}' requires an Entity.", severity="error")
-             return
-        
+        if (
+            self.command in {"CI_section", "CI_summary", "CI_playbook", "CI_price_band"}
+            and not self.entity
+        ):
+            self.notify(f"Command '{self.command}' requires an Entity.", severity="error")
+            return
+
         if self.command in {"CI_compare", "CI_landscape", "CI_matrix"}:
             if not self.entities:
-                 self.notify(f"Command '{self.command}' requires Entities.", severity="error")
-                 return
+                self.notify(f"Command '{self.command}' requires Entities.", severity="error")
+                return
             if self.command == "CI_matrix" and not self.criteria:
-                 self.notify(f"Command '{self.command}' requires Criteria.", severity="error")
-                 return
+                self.notify(f"Command '{self.command}' requires Criteria.", severity="error")
+                return
 
         if self.command == "CI_signals" and not self.topic:
-             self.notify(f"Command '{self.command}' requires a Topic.", severity="error")
-             return
+            self.notify(f"Command '{self.command}' requires a Topic.", severity="error")
+            return
 
         if not self.api_key:
-             self.notify("Please enter a Google API Key.", severity="error")
-             return
+            self.notify("Please enter a Google API Key.", severity="error")
+            return
 
         self.prompt = build_call(
             self.command,
@@ -405,10 +412,12 @@ class CUTOUT(App):
         """Get the output from the agent."""
         self.is_running = True
         self.query_one("#run_button").disabled = True
-        self.query_one("#output_tabs").active = "output_tab" 
+        self.query_one("#output_tabs").active = "output_tab"
         # MarkdownViewer does not have update, use document.update
-        self.query_one("#output_display").document.update("Thinking...\n\n(This may take a few moments via the Google API)")
-        
+        self.query_one("#output_display").document.update(
+            "Thinking...\n\n(This may take a few moments via the Google API)"
+        )
+
         try:
             self.output = generate_from_prompt(self.prompt, api_key=self.api_key)
             self.query_one("#output_display").document.update(self.output)

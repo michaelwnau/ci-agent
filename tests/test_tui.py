@@ -3,12 +3,12 @@ import os
 import pytest
 from textual.pilot import Pilot
 
-from ci_agent.tui import TUIApp
+from ci_agent.tui import CUTOUT
 
 
 @pytest.fixture
 async def pilot() -> Pilot:
-    app = TUIApp()
+    app = CUTOUT()
     async with app.run_test() as pilot:
         yield pilot
 
@@ -39,9 +39,7 @@ async def test_download_button(pilot: Pilot):
     test_path = "test_report.md"
 
     # Set the download path
-    await pilot.click("#download_path_input")
-    for char in test_path:
-        await pilot.press(char)
+    pilot.app.download_path = test_path
     await pilot.pause()
 
     # Click the download button

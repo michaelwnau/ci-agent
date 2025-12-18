@@ -1,5 +1,4 @@
 import pytest
-
 from ci_agent.call_builder import build_call
 
 

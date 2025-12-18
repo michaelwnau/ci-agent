@@ -43,9 +43,7 @@ asyncio_mode = "auto"
 where = ["src"]
 
 [tool.uv.workspace]
-members = [
-    "ci-agent-dspy/ci-agent-dspy-experimental",
-]
+members = []
 
 [dependency-groups]
 dev = [

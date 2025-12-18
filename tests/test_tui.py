@@ -1,9 +1,8 @@
 import os
 
 import pytest
-from textual.pilot import Pilot
-
 from ci_agent.tui import CUTOUT
+from textual.pilot import Pilot
 
 
 @pytest.fixture

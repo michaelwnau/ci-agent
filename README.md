@@ -1,4 +1,4 @@
-# CI Agent
+# Competitive Intelligence in the Terminal
 
 ```
  ██████╗██╗   ██╗████████╗ ██████╗ ██╗   ██╗████████╗
@@ -9,18 +9,57 @@
  ╚═════╝ ╚═════╝    ╚═╝    ╚═════╝  ╚═════╝    ╚═╝   
 ```
 
-Competitive Intelligence Agent built around a meta-language for CI tasks, a Textual TUI, simple Markdown for exportable reports,and reproducible dependency management with `uv`.
+Competitive Intelligence Agent built around a meta-language for CI tasks, featuring a high-fidelity **Textual TUI**, simple Markdown for exportable reports, and deterministic dependency management with `uv`.
 
-Important change: this codebase has deprecated active use of OpenAI provider integrations and now prefers Google Generative (Gemini) integrations via the `google-generativeai` SDK / ADK where available. OpenAI-related code paths remain as legacy fallbacks in some places but are no longer the recommended or default runtime path.
+## 🖥️ Primary Interface: Textual TUI
 
-## Features
+The **Textual TUI** (`cutout-cli`) is the primary way to interact with the CI Agent. It provides a rich, dashboard-like experience in your terminal:
+- **Interactive Configuration**: Real-time validation and dynamic field visibility based on the selected CI command.
+- **Side-by-Side Views**: View generated prompts, raw LLM outputs, and the final "Report" tab simultaneously.
+- **Report Lab**: Accumulate outputs from multiple different commands (e.g., a landscape followed by a SWOT) into a unified report before exporting.
+- **Gruvbox Theming**: A deep, focused color palette designed for analysts spenting long sessions in the terminal.
 
-1. Google Generative (Gemini) / ADK integration (preferred) for generation and agent workflows. The repo supports the `google-generativeai` SDK and uses `GenerativeModel.generate_content` where available. BYOK.
-2. Textual TUI for interactive terminal experience.
-3. uv for fast, reproducible dependency resolution and virtual environments.
-4. ruff for lint and format checks in local and CI workflows.
-5. Dockerfile with multi-stage build and non-root runtime.
-6. GitHub Actions workflow for linting, testing, caching, and image publishing to GHCR.
+## Agent Architecture & Implementations
+
+### 1. Core CI Agent (`src/ci_agent`)
+The primary implementation uses a traditional prompt engineering approach based on a custom **Meta-Language**.
+- **User Interface**: Comprehensive **Textual TUI** (`cutout-cli`) is the **primary user interface**, providing a rich, interactive exploration experience.
+- **Prompting**: Uses structured templates (`prompt.py`) with deep scoring rubrics and source hierarchies.
+- **Maturity**: Stable and ready for production use.
+- **Output**: Generates high-quality Markdown reports and supports JSON export.
+
+### 2. DSPy CI Agent (`ci-agent-dspy`) — *Experimental / Under Development*
+A newer, high-precision implementation built on the **DSPy** framework.
+- **Framework**: Replaces traditional raw prompts with **Signatures** (type-safe interfaces for LLM tasks).
+- **Reasoning**: Natively leverages **Chain-of-Thought (CoT)** for every analysis step, improving transparency and accuracy.
+- **Optimization**: Uses programmatic logic to enforce source hierarchies and rubrics, reducing the stochastic nature of LLM outputs.
+- **Status**: Under active development; ideal for research and highly complex multi-step reasoning tasks.
+
+---
+
+## Technology Stack
+
+### Google Gen AI SDK (ADK) Advantages
+We have migrated the entire project to the latest **Google Gen AI SDK (`google-genai`)** for several critical advantages:
+- **Strict Type-Safety**: Utilizes internal type definitions (`types.GenerateContentConfig`) for rigid control over generation parameters.
+- **Native Gemini Support**: Optimized specifically for **Gemini 2.0 Flash** and **1.5 Pro**, ensuring faster response times and better reasoning performance.
+- **Agent-First Design**: The SDK is built for modern agentic workflows, providing better support for structured inputs/outputs.
+
+### DSPy: Tradeoffs & Benefits
+The inclusion of DSPy offers a sophisticated alternative to raw prompting:
+- **Benefits**:
+    - **Reduced Stochasticity**: By defining tasks as signatures, we reduce "prompt drift" and ensure consistent outputs.
+    - **Modularity**: Logic, rubrics, and source hierarchies are isolated into components, preventing context bleeding.
+    - **Inspectable Reasoning**: Chain-of-Thought is mandatory, providing an audit trail for the agent's logic.
+- **Tradeoffs**:
+    - Slightly higher latency due to the explicit reasoning (CoT) steps.
+    - Higher abstraction level compared to standard string templates.
+
+### Core Ecosystem
+- **uv**: Fast, reproducible dependency resolution and virtual environments.
+- **ruff**: Blazing fast lint and format checks in local and CI workflows.
+- **Textual**: Modern TUI framework for a rich terminal experience.
+- **Podman/Docker**: Multi-stage builds for secure, non-root deployments.
 
 ## Repository Structure
 
@@ -140,6 +179,36 @@ docker run -it ci-agent:latest
 
 Note: The repository previously recommended `OPENAI_API_KEY` in some examples; that usage is deprecated. If you need to exercise legacy OpenAI paths, set `OPENAI_API_KEY`, but prefer `GOOGLE_API_KEY` for current development.
 
+## DSPy Implementation (Experimental)
+
+A high-precision implementation using **DSPy** and the new **Google Gen AI SDK** (`google-genai`) is available in the `ci-agent-dspy/` directory. This version focuses on structured reasoning and programmatic prompt optimization.
+
+### Setup and Usage
+
+1. **Navigate and set up environment**:
+   ```bash
+   cd ci-agent-dspy
+   uv sync
+   ```
+
+2. **Configure API Key**:
+   Create a `.env` file in the `ci-agent-dspy/` directory:
+   ```env
+   GEMINI_API_KEY=your_key_here
+   ```
+
+3. **Run the DSPy Agent**:
+   ```bash
+   # Run a decision matrix
+   uv run main.py --task matrix --target "Google, OpenAI, Meta"
+   
+   # Run a market landscape
+   uv run main.py --task landscape --target "Acme, Beta, Gamma"
+   
+   # Run a SWOT analysis
+   uv run main.py --task swot --target "Acme Corp"
+   ```
+
 ## Local container (Podman preferred)
 
 For local development we recommend using Podman where available. The repository provides both Podman-specific make targets and generic `container-*` targets which prefer Podman on Unix-like systems and fall back to Docker if Podman isn't installed.
@@ -191,6 +260,26 @@ If you're migrating from an OpenAI-based run, set `GOOGLE_API_KEY` and prefer th
 - uv manages a local virtual environment at `.venv` when `UV_PROJECT_ENVIRONMENT=.venv` is set.
 - ruff is configured via `.ruff.toml` or pyproject section. Use `make lint` to verify before commits.
 - Commit `uv.lock` for reproducible CI builds.
+
+## Pre-push Hooks
+
+This project uses `pre-commit` hooks to enforce quality standards before pushing.
+The hooks automatically run:
+1. `ruff check --fix`
+2. `ruff format`
+3. `pytest`
+
+To install the hooks manually:
+
+```bash
+uv run pre-commit install --hook-type pre-push
+```
+
+To run checks manually:
+
+```bash
+uv run pre-commit run --hook-stage push --all-files
+```
 
 ## Troubleshooting
 

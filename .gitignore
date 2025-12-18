@@ -69,6 +69,8 @@ dmypy.json
 # dotenv environment variables
 .env
 .env.*
+.env.local
+!ci-agent-dspy/.env.example
 
 # Local logs
 *.log
@@ -92,3 +94,9 @@ Desktop.ini
 *.msp
 
 node_modules
+
+
+# Documentation
+docs/*
+docs/dspy_google-adk.md
+docs/TEXTUAL_PLAN.md

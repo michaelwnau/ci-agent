@@ -1,8 +1,5 @@
-import asyncio
-import os
-from typing import Annotated, Optional
+from typing import Annotated
 
-import mcp.server.fastmcp as fastmcp
 from mcp.server.fastmcp import FastMCP
 
 from ci_agent.call_builder import build_call
@@ -15,7 +12,7 @@ mcp = FastMCP("CUTOUT Competitive Intelligence")
 @mcp.tool()
 async def generate_landscape(
     entities: Annotated[list[str], "List of companies or entities to research"],
-    urls: Annotated[Optional[list[str]], "Up to 3 optional research URLs"] = None,
+    urls: Annotated[list[str] | None, "Up to 3 optional research URLs"] = None,
     tone: Annotated[str, "Tone of the report (e.g., analyst, executive)"] = "analyst",
 ) -> str:
     """
@@ -33,7 +30,7 @@ async def generate_landscape(
 @mcp.tool()
 async def compare_entities(
     entities: Annotated[list[str], "Two entities to compare (e.g., ['Company A', 'Company B'])"],
-    urls: Annotated[Optional[list[str]], "Up to 3 optional research URLs"] = None,
+    urls: Annotated[list[str] | None, "Up to 3 optional research URLs"] = None,
     tone: Annotated[str, "Tone of the report"] = "analyst",
 ) -> str:
     """
@@ -52,7 +49,7 @@ async def compare_entities(
 async def generate_matrix(
     entities: Annotated[list[str], "List of entities for the matrix"],
     criteria: Annotated[list[str], "Criteria to evaluate against (e.g., ['Price', 'UX'])"],
-    urls: Annotated[Optional[list[str]], "Up to 3 optional research URLs"] = None,
+    urls: Annotated[list[str] | None, "Up to 3 optional research URLs"] = None,
     tone: Annotated[str, "Tone of the report"] = "analyst",
 ) -> str:
     """
@@ -71,7 +68,7 @@ async def generate_matrix(
 @mcp.tool()
 async def analyze_signals(
     topic: Annotated[str, "The strategic topic to scan for signals"],
-    urls: Annotated[Optional[list[str]], "Up to 3 optional research URLs"] = None,
+    urls: Annotated[list[str] | None, "Up to 3 optional research URLs"] = None,
     tone: Annotated[str, "Tone of the report"] = "analyst",
 ) -> str:
     """
@@ -89,7 +86,7 @@ async def analyze_signals(
 @mcp.tool()
 async def generate_playbook(
     entity: Annotated[str, "The target entity for the playbook"],
-    urls: Annotated[Optional[list[str]], "Up to 3 optional research URLs"] = None,
+    urls: Annotated[list[str] | None, "Up to 3 optional research URLs"] = None,
     tone: Annotated[str, "Tone of the report"] = "analyst",
 ) -> str:
     """
@@ -107,7 +104,7 @@ async def generate_playbook(
 @mcp.tool()
 async def generate_price_band(
     entity: Annotated[str, "The entity to analyze pricing for"],
-    urls: Annotated[Optional[list[str]], "Up to 3 optional research URLs"] = None,
+    urls: Annotated[list[str] | None, "Up to 3 optional research URLs"] = None,
     tone: Annotated[str, "Tone of the report"] = "analyst",
 ) -> str:
     """

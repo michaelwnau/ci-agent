@@ -19,6 +19,43 @@ The **Textual TUI** (`cutout-cli`) is the primary way to interact with the CI Ag
 - **Report Lab**: Accumulate outputs from multiple different commands (e.g., a landscape followed by a SWOT) into a unified report before exporting.
 - **Gruvbox Theming**: A deep, focused color palette designed for analysts spenting long sessions in the terminal.
 
+## Model Context Protocol (MCP)
+
+The **MCP Server** (`cutout-mcp`) enables you to call CUTOUT agents directly from other applications like **Claude Desktop**, **Cursor**, **Obsidian**, or **Notion**. This allows you to generate competitive intelligence without leaving your primary research or writing environment.
+
+### Available Tools
+
+- `generate_landscape`: Multi-entity market landscape analysis.
+- `compare_entities`: Head-to-head tactical comparison of two companies.
+- `generate_matrix`: Evaluate multiple entities across specific criteria.
+- `analyze_signals`: Scan for weak signals and emerging trends on a topic.
+- `generate_playbook`: Actionable tactics for winning against a specific competitor.
+- `generate_price_band`: Deep dive into competitor pricing and market positioning.
+
+### Setup and Usage
+
+1. **Install Dependencies**: Ensure you have the `mcp` libraries installed.
+   ```bash
+   uv pip install -e .
+   ```
+
+2. **Configure Client**: Add the following to your MCP client configuration (e.g., `claude_desktop_config.json`):
+   ```json
+   {
+     "mcpServers": {
+       "cutout": {
+         "command": "uv",
+         "args": ["--project", "/path/to/ci-agent", "run", "cutout-mcp"],
+         "env": {
+           "GOOGLE_API_KEY": "your_api_key_here"
+         }
+       }
+     }
+   }
+   ```
+
+3. **Required Environment**: The server requires `GOOGLE_API_KEY` to be set in the environment or passed via the config.
+
 ## Agent Architecture & Implementations
 
 ### 1. Core CI Agent (`src/ci_agent`)

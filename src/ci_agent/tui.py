@@ -27,14 +27,11 @@ class DirectoryPicker(ModalScreen[str]):
 
     def __init__(self, initial_path: str = "."):
         super().__init__()
-        import os
         from pathlib import Path
 
         self.initial_path = str(Path(initial_path).resolve())
 
     def compose(self) -> ComposeResult:
-        from pathlib import Path
-
         yield Static("Select Download Directory:", id="picker_label")
         with Container(id="picker_nav"):
             yield Input(value=self.initial_path, id="picker_path_input")
@@ -66,7 +63,6 @@ class DirectoryPicker(ModalScreen[str]):
             self.query_one("#picker_path_input").value = str(path_obj)
 
     async def on_button_pressed(self, event: Button.Pressed) -> None:
-        import os
         from pathlib import Path
 
         if event.button.id == "cancel_picker":
@@ -312,6 +308,7 @@ class CUTOUT(App):
             if path:
                 # If a file was selected, get its directory
                 import os
+
                 if os.path.isfile(path):
                     path = os.path.dirname(path)
                 self.download_dir = path
@@ -341,6 +338,7 @@ class CUTOUT(App):
 
             if content_to_save:
                 import os
+
                 path = os.path.join(self.download_dir, self.report_filename)
                 try:
                     with open(path, "w") as f:

@@ -30,13 +30,6 @@
     margin-top: 0;
 }
 
-#download_path_input {
-    width: 2fr;
-    /* More space for path */
-    margin-right: 1;
-    padding: 0 1;
-}
-
 #download_dir_input {
     width: 2fr;
     margin-right: 1;
@@ -114,4 +107,26 @@ DirectoryPicker>#directory_tree {
     height: auto;
     align: center middle;
     margin-top: 1;
+}
+
+#picker_nav {
+    width: 60%;
+    layout: horizontal;
+    height: auto;
+    margin-bottom: 0;
+    align: center middle;
+    background: $surface;
+}
+
+#picker_path_input {
+    width: 1fr;
+    border: none;
+    margin: 0;
+}
+
+.nav_button {
+    width: auto;
+    min-width: 5;
+    margin-left: 1;
+    border: none;
 }

@@ -25,28 +25,65 @@ from ci_agent.google_adapter import generate_from_prompt
 class DirectoryPicker(ModalScreen[str]):
     """Modal screen for selecting a directory."""
 
+    def __init__(self, initial_path: str = "."):
+        super().__init__()
+        import os
+        from pathlib import Path
+
+        self.initial_path = str(Path(initial_path).resolve())
+
     def compose(self) -> ComposeResult:
+        from pathlib import Path
+
         yield Static("Select Download Directory:", id="picker_label")
-        yield DirectoryTree("./", id="directory_tree")
+        with Container(id="picker_nav"):
+            yield Input(value=self.initial_path, id="picker_path_input")
+            yield Button("↑", id="go_up", classes="nav_button", tooltip="Up one level")
+            yield Button("🏠", id="go_home", classes="nav_button", tooltip="Home directory")
+        yield DirectoryTree(self.initial_path, id="directory_tree")
         with Container(id="picker_buttons"):
-            yield Button("Select", id="select_picker", variant="primary")
+            yield Button("Select Current", id="select_picker", variant="primary")
             yield Button("Cancel", id="cancel_picker")
 
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
         """Called when a file is selected."""
         self.dismiss(str(event.path))
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
+    def on_directory_tree_directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:
+        """Update the path input when a directory is clicked in the tree."""
+        self.query_one("#picker_path_input").value = str(event.path)
+
+    async def update_tree(self, new_path: str) -> None:
+        """Update the directory tree to a new root."""
+        from pathlib import Path
+
+        path_obj = Path(new_path).resolve()
+        if path_obj.exists() and path_obj.is_dir():
+            tree = self.query_one("#directory_tree")
+            # In Textual, replacing the tree is often the most reliable way to change root
+            await tree.remove()
+            self.mount(DirectoryTree(str(path_obj), id="directory_tree"), after="#picker_nav")
+            self.query_one("#picker_path_input").value = str(path_obj)
+
+    async def on_button_pressed(self, event: Button.Pressed) -> None:
+        import os
+        from pathlib import Path
+
         if event.button.id == "cancel_picker":
             self.dismiss(None)
         elif event.button.id == "select_picker":
-            # If the user clicks select, try to use the selected node from the tree
-            tree = self.query_one("#directory_tree")
-            if tree.cursor_node and tree.cursor_node.data:
-                path = tree.cursor_node.data.path
-                self.dismiss(str(path))
-            else:
-                self.notify("Please select a file or directory.", severity="warning")
+            path = self.query_one("#picker_path_input").value
+            self.dismiss(path)
+        elif event.button.id == "go_up":
+            current = Path(self.query_one("#picker_path_input").value).resolve()
+            await self.update_tree(str(current.parent))
+        elif event.button.id == "go_home":
+            await self.update_tree(str(Path.home()))
+
+    async def on_input_submitted(self, event: Input.Submitted) -> None:
+        """Handle manual path entry."""
+        if event.input.id == "picker_path_input":
+            await self.update_tree(event.value)
 
 
 class PathInput(Input):
@@ -67,7 +104,7 @@ class CUTOUT(App):
     """A Textual app for the CI Agent."""
 
     CSS_PATH = "tui.css"
-    TITLE = "CUTOUT - © zCore Group 2025. https://zcoregroup.com/"
+    TITLE = "CUTOUT - © Bornless Labs 2025. https://bornlesslabs.net/"
 
     BINDINGS = [
         ("d", "toggle_dark", "Toggle dark mode"),
@@ -92,7 +129,8 @@ class CUTOUT(App):
     prompt: str = reactive("")
     output: str = reactive("")
     is_running: bool = reactive(False)
-    download_path: str = reactive("cutout_report.md")
+    download_dir: str = reactive(".")
+    report_filename: str = reactive("cutout_report.md")
     report_content: str = reactive("")
 
     def __init__(self):
@@ -189,10 +227,11 @@ class CUTOUT(App):
 
             with Container(id="output_container"):
                 with Container(id="download_container"):
-                    # Use PathInput here
+                    # Use PathInput for directory and Input for filename
                     yield PathInput(
-                        placeholder="Click to select download path...", id="download_path_input"
+                        placeholder="Click to select folder...", id="download_dir_input"
                     )
+                    yield Input(placeholder="Filename", id="filename_input")
                     yield Button("Download", id="download_button", variant="default")
                     yield Button("Add to Report", id="add_to_report_button")
                 with TabbedContent(id="output_tabs"):
@@ -213,6 +252,9 @@ class CUTOUT(App):
         """Called when the app is mounted."""
         self.theme = "gruvbox"
         self.watch_command(self.command)
+        # Initialize inputs
+        self.query_one("#download_dir_input").value = self.download_dir
+        self.query_one("#filename_input").value = self.report_filename
 
     def watch_command(self, new_command: str) -> None:
         """Dynamically show/hide input fields based on the selected command."""
@@ -253,6 +295,8 @@ class CUTOUT(App):
             self.topic = event.value
         elif event.input.id == "urls_input":
             self.urls = [u.strip() for u in event.value.split(",")]
+        elif event.input.id == "filename_input":
+            self.report_filename = event.value
         elif event.input.id == "api_key_input":
             self.api_key = event.value
 
@@ -266,10 +310,14 @@ class CUTOUT(App):
 
         def set_path(path: str | None) -> None:
             if path:
-                self.download_path = path
-                self.query_one("#download_path_input").value = path
+                # If a file was selected, get its directory
+                import os
+                if os.path.isfile(path):
+                    path = os.path.dirname(path)
+                self.download_dir = path
+                self.query_one("#download_dir_input").value = path
 
-        self.push_screen(DirectoryPicker(), set_path)
+        self.push_screen(DirectoryPicker(initial_path=self.download_dir), set_path)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         """Handle button presses."""
@@ -292,7 +340,8 @@ class CUTOUT(App):
                 content_to_save = self.output
 
             if content_to_save:
-                path = self.download_path or "cutout_report.md"
+                import os
+                path = os.path.join(self.download_dir, self.report_filename)
                 try:
                     with open(path, "w") as f:
                         f.write(content_to_save)
@@ -402,7 +451,10 @@ class CUTOUT(App):
         self.query_one("#topic_input").value = ""
         self.query_one("#urls_input").value = ""
         self.query_one("#api_key_input").value = ""
-        self.query_one("#download_path_input").value = ""
+        self.query_one("#download_dir_input").value = "."
+        self.query_one("#filename_input").value = "cutout_report.md"
+        self.download_dir = "."
+        self.report_filename = "cutout_report.md"
         self.update_prompt_display()
         # MarkdownViewer does not have update, use document.update
         self.query_one("#output_display").document.update("")

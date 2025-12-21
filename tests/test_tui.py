@@ -6,7 +6,7 @@ from textual.pilot import Pilot
 
 
 @pytest.fixture
-async def pilot() -> Pilot:
+async def pilot():
     app = CUTOUT()
     async with app.run_test() as pilot:
         yield pilot
@@ -35,10 +35,13 @@ async def test_download_button(pilot: Pilot):
     # Set some output
     test_output = "This is a test report."
     pilot.app.output = test_output
-    test_path = "test_report.md"
+    test_dir = "."
+    test_filename = "test_report.md"
+    test_path = os.path.join(test_dir, test_filename)
 
-    # Set the download path
-    pilot.app.download_path = test_path
+    # Set the download dir and filename
+    pilot.app.download_dir = test_dir
+    pilot.app.report_filename = test_filename
     await pilot.pause()
 
     # Click the download button

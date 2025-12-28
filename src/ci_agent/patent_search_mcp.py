@@ -21,26 +21,27 @@ async def search_patents(
             f"assignee={company}",
             f"q=assignee:{company}",
         ]
-        
+
         # If the name is very short or ambiguous like 'Meta', try a more specific one first
         if company.lower() == "meta":
             strategies.insert(0, 'assignee="Meta Platforms, Inc."')
-        
+
         last_error = None
         for query_str in strategies:
             try:
                 import urllib.parse
+
                 encoded_query = urllib.parse.quote(query_str)
                 # Try XHR first
                 xhr_url = f"https://patents.google.com/xhr/query?url={encoded_query}&sort=new"
-                
+
                 headers = {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
                     "Accept": "application/json, text/plain, */*",
                 }
-                
+
                 response = requests.get(xhr_url, headers=headers, timeout=10)
-                
+
                 if response.status_code == 200:
                     data = response.json()
                     clusters = data.get("results", {}).get("cluster", [])
@@ -71,28 +72,29 @@ async def search_patents(
                 response = requests.get(html_url, headers=headers, timeout=10)
                 if response.status_code == 200:
                     import re
+
                     # Look for data-result attributes which are often in the HTML source
                     patent_ids = re.findall(r'data-result="patent/([^/"]+)/', response.text)
                     if not patent_ids:
                         # Fallback regex for general patent links
-                        patent_ids = re.findall(r'patent/([A-Z0-9]+)/', response.text)
-                    
+                        patent_ids = re.findall(r"patent/([A-Z0-9]+)/", response.text)
+
                     if patent_ids:
                         unique_ids = list(dict.fromkeys(patent_ids))[:10]
                         results = [f"Found {len(unique_ids)} patents for {company}:"]
                         for pid in unique_ids:
                             results.append(f"- {pid}: https://patents.google.com/patent/{pid}/en")
                         return "\n".join(results)
-                
+
                 if response.status_code == 503:
                     last_error = "503 Service Unavailable"
-                
+
             except Exception as e:
                 last_error = str(e)
                 continue
 
         if last_error == "503 Service Unavailable":
-             return f"Google Patents is currently rate-limiting or blocking requests for '{company}'. Please try again later or use the browser to search directly."
+            return f"Google Patents is currently rate-limiting or blocking requests for '{company}'. Please try again later or use the browser to search directly."
 
         return f"No results found for {company}. The company may not have registered patents, or the search was too ambiguous."
 

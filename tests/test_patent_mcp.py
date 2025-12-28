@@ -24,4 +24,4 @@ async def test_search_patents_no_results():
         from ci_agent.patent_search_mcp import search_patents
 
         result = await search_patents("NonExistentCompanyXYZ")
-        assert "does not currently have registered patents" in result
+        assert "may not have registered patents" in result

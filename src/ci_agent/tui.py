@@ -479,6 +479,7 @@ class CUTOUT(App):
             current_prompt = self.prompt
             if self.command == "CI_patent":
                 from .patent_search_mcp import search_patents
+
                 patent_data = await search_patents(self.entity)
                 current_prompt = (
                     f"<patent_search_results>\n{patent_data}\n</patent_search_results>\n\n"

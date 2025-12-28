@@ -77,6 +77,11 @@ def build_call(
             raise ValueError("CI_price_band requires an entity (single name).")
         return header + f"CI_price_band({entity})"
 
+    if cmd == "CI_patent":
+        if not entity:
+            raise ValueError("CI_patent requires an entity (single name).")
+        return header + f"CI_patent({entity})"
+
     raise ValueError(f"Unknown cmd: {cmd}")
 
 

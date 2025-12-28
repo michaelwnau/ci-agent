@@ -12,8 +12,8 @@ import os
 from .prompt import CI_META_LANGUAGE
 
 
-def generate_from_prompt(prompt: str, api_key: str | None = None) -> str:
-    """Generate text from a prompt using Google Generative APIs (Gemini).
+def generate_from_prompt(prompt: str, api_key: str | None = None) -> tuple[str, str]:
+    """Generate text and reasoning from a prompt using Google Generative APIs (Gemini).
 
     Expects `GOOGLE_API_KEY` in the environment. Optionally accepts
     `GOOGLE_MODEL` to pick a model (defaults to `gemini-1.0`).
@@ -117,41 +117,47 @@ def generate_from_prompt(prompt: str, api_key: str | None = None) -> str:
         if hasattr(genai, "GenerativeModel"):
             model_obj = genai.GenerativeModel(model, system_instruction=CI_META_LANGUAGE)
             resp = model_obj.generate_content(prompt)
-            # Prefer `.text` if available
-            if hasattr(resp, "text") and resp.text:
-                return resp.text
-            # Try common candidate access
+            
+            text_parts = []
+            thought_parts = []
+            
             if hasattr(resp, "candidates") and resp.candidates:
                 cand = resp.candidates[0]
-                # candidate may be a proto or object with `content`/`text`
                 if hasattr(cand, "content") and cand.content:
-                    c = cand.content
-                    # content may have `parts` with `text`
-                    if hasattr(c, "parts") and c.parts:
-                        part = c.parts[0]
-                        if hasattr(part, "text") and part.text:
-                            return part.text
-                    # or content may be a simple string
-                    if isinstance(c, str) and c:
-                        return c
+                    for part in cand.content.parts:
+                        # Extract thought/reasoning if available (Gemini 2.0 Thinking models)
+                        if getattr(part, "thought", False):
+                            thought_parts.append(part.text)
+                        elif hasattr(part, "text") and part.text:
+                            text_parts.append(part.text)
+                
+                final_text = "".join(text_parts)
+                final_thought = "".join(thought_parts)
+                
+                if final_text:
+                    return final_text, final_thought
+                
+                # If text is empty, check if first part has text (legacy fallback)
+                if hasattr(resp, "text") and resp.text:
+                    return resp.text, final_thought
+
             # Last resort: string conversion
-            return str(resp)
+            return str(resp), ""
 
         # Older/newer client shapes: try a few known top-level helpers
         if hasattr(genai, "generate_content"):
             resp = genai.generate_content(model=model, prompt=prompt)
             if hasattr(resp, "text"):
-                return resp.text
-            return str(resp)
+                return resp.text, ""
+            return str(resp), ""
 
         if hasattr(genai, "generate_text"):
             resp = genai.generate_text(model=model, prompt=prompt)
             if hasattr(resp, "text"):
-                return resp.text
-            # some versions return a simple string
+                return resp.text, ""
             if isinstance(resp, str):
-                return resp
-            return str(resp)
+                return resp, ""
+            return str(resp), ""
 
         # If we get here we couldn't find a supported API
         raise RuntimeError("No supported generation method found in google.generativeai client")

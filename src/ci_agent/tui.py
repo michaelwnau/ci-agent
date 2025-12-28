@@ -124,6 +124,7 @@ class CUTOUT(App):
     api_key: str = reactive("")
     prompt: str = reactive("")
     output: str = reactive("")
+    reasoning: str = reactive("")
     is_running: bool = reactive(False)
     download_dir: str = reactive(".")
     report_filename: str = reactive("cutout_report.md")
@@ -161,6 +162,7 @@ class CUTOUT(App):
                         ("CI_signals", "CI_signals"),
                         ("CI_playbook", "CI_playbook"),
                         ("CI_price_band", "CI_price_band"),
+                        ("CI_patent", "CI_patent"),
                     ],
                     value="CI_landscape",
                     id="command_select",
@@ -259,6 +261,7 @@ class CUTOUT(App):
             "CI_summary",
             "CI_playbook",
             "CI_price_band",
+            "CI_patent",
         }
         self.query_one("#entities_input").display = new_command in {
             "CI_compare",
@@ -383,6 +386,9 @@ class CUTOUT(App):
             f"**Generated Prompt:**\n\n"
             f"{self.prompt}"
         )
+        if self.reasoning:
+            details += f"\n\n---\n\n**Model Reasoning (CoT):**\n\n{self.reasoning}"
+        
         self.query_one("#prompt_display").update(details)
 
     def action_run_agent(self) -> None:
@@ -442,6 +448,7 @@ class CUTOUT(App):
         self.api_key = ""
         self.prompt = ""
         self.output = ""
+        self.reasoning = ""
         self.report_content = ""
         self.query_one("#entity_input").value = ""
         self.query_one("#entities_input").value = ""
@@ -469,8 +476,9 @@ class CUTOUT(App):
         )
 
         try:
-            self.output = generate_from_prompt(self.prompt, api_key=self.api_key)
+            self.output, self.reasoning = generate_from_prompt(self.prompt, api_key=self.api_key)
             self.query_one("#output_display").document.update(self.output)
+            self.update_prompt_display()
         except Exception as e:
             self.query_one("#output_display").document.update(f"An error occurred: {e}")
         finally:

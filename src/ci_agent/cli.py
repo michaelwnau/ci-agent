@@ -18,6 +18,7 @@ def main():
             "CI_signals",
             "CI_playbook",
             "CI_price_band",
+            "CI_patent",
         ],
     )
     ap.add_argument("--entities", nargs="*")
@@ -39,7 +40,7 @@ def main():
         fmt=args.format,
         tone=args.tone,
     )
-    result = generate_from_prompt(user_input)
+    result, _ = generate_from_prompt(user_input)
     print(result)
 
 

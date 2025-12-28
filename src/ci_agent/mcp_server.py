@@ -24,7 +24,8 @@ async def generate_landscape(
         urls=urls[:3] if urls else None,
         tone=tone,
     )
-    return generate_from_prompt(prompt)
+    text, _ = generate_from_prompt(prompt)
+    return text
 
 
 @mcp.tool()
@@ -42,7 +43,8 @@ async def compare_entities(
         urls=urls[:3] if urls else None,
         tone=tone,
     )
-    return generate_from_prompt(prompt)
+    text, _ = generate_from_prompt(prompt)
+    return text
 
 
 @mcp.tool()
@@ -62,7 +64,8 @@ async def generate_matrix(
         urls=urls[:3] if urls else None,
         tone=tone,
     )
-    return generate_from_prompt(prompt)
+    text, _ = generate_from_prompt(prompt)
+    return text
 
 
 @mcp.tool()
@@ -80,7 +83,8 @@ async def analyze_signals(
         urls=urls[:3] if urls else None,
         tone=tone,
     )
-    return generate_from_prompt(prompt)
+    text, _ = generate_from_prompt(prompt)
+    return text
 
 
 @mcp.tool()
@@ -98,7 +102,8 @@ async def generate_playbook(
         urls=urls[:3] if urls else None,
         tone=tone,
     )
-    return generate_from_prompt(prompt)
+    text, _ = generate_from_prompt(prompt)
+    return text
 
 
 @mcp.tool()
@@ -116,7 +121,25 @@ async def generate_price_band(
         urls=urls[:3] if urls else None,
         tone=tone,
     )
-    return generate_from_prompt(prompt)
+    text, _ = generate_from_prompt(prompt)
+    return text
+
+
+@mcp.tool()
+async def generate_patent_report(
+    entity: Annotated[str, "The entity to search patents for"],
+    tone: Annotated[str, "Tone of the report"] = "analyst",
+) -> str:
+    """
+    Search for and summarize patents for a specific entity.
+    """
+    prompt = build_call(
+        "CI_patent",
+        entity=entity,
+        tone=tone,
+    )
+    text, _ = generate_from_prompt(prompt)
+    return text
 
 
 def main():

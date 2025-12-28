@@ -104,6 +104,16 @@ def test_ci_price_band_missing_entity():
         build_call("CI_price_band")
 
 
+def test_ci_patent():
+    prompt = build_call("CI_patent", entity="Apple")
+    assert "CI_patent(Apple)" in prompt
+
+
+def test_ci_patent_missing_entity():
+    with pytest.raises(ValueError, match="CI_patent requires an entity"):
+        build_call("CI_patent")
+
+
 def test_unknown_command():
     with pytest.raises(ValueError, match="Unknown cmd: invalid_cmd"):
         build_call("invalid_cmd", entity="foo")

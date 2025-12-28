@@ -40,6 +40,15 @@ def main():
         fmt=args.format,
         tone=args.tone,
     )
+    
+    if args.cmd == "CI_patent":
+        from ci_agent.patent_search_mcp import search_patents
+        import asyncio
+        patent_data = asyncio.run(search_patents(args.entity))
+        user_input = (
+            f"<patent_search_results>\n{patent_data}\n</patent_search_results>\n\n" + user_input
+        )
+        
     result, _ = generate_from_prompt(user_input)
     print(result)
 

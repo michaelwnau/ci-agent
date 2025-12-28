@@ -133,12 +133,18 @@ async def generate_patent_report(
     """
     Search for and summarize patents for a specific entity.
     """
+    from ci_agent.patent_search_mcp import search_patents
+
+    patent_data = await search_patents(entity)
     prompt = build_call(
         "CI_patent",
         entity=entity,
         tone=tone,
     )
-    text, _ = generate_from_prompt(prompt)
+    enriched_prompt = (
+        f"<patent_search_results>\n{patent_data}\n</patent_search_results>\n\n" + prompt
+    )
+    text, _ = generate_from_prompt(enriched_prompt)
     return text
 
 

@@ -476,7 +476,16 @@ class CUTOUT(App):
         )
 
         try:
-            self.output, self.reasoning = generate_from_prompt(self.prompt, api_key=self.api_key)
+            current_prompt = self.prompt
+            if self.command == "CI_patent":
+                from .patent_search_mcp import search_patents
+                patent_data = await search_patents(self.entity)
+                current_prompt = (
+                    f"<patent_search_results>\n{patent_data}\n</patent_search_results>\n\n"
+                    + current_prompt
+                )
+
+            self.output, self.reasoning = generate_from_prompt(current_prompt, api_key=self.api_key)
             self.query_one("#output_display").document.update(self.output)
             self.update_prompt_display()
         except Exception as e:

@@ -388,7 +388,7 @@ class CUTOUT(App):
         )
         if self.reasoning:
             details += f"\n\n---\n\n**Model Reasoning (CoT):**\n\n{self.reasoning}"
-        
+
         self.query_one("#prompt_display").update(details)
 
     def action_run_agent(self) -> None:

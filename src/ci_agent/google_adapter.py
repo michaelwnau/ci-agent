@@ -117,10 +117,10 @@ def generate_from_prompt(prompt: str, api_key: str | None = None) -> tuple[str, 
         if hasattr(genai, "GenerativeModel"):
             model_obj = genai.GenerativeModel(model, system_instruction=CI_META_LANGUAGE)
             resp = model_obj.generate_content(prompt)
-            
+
             text_parts = []
             thought_parts = []
-            
+
             if hasattr(resp, "candidates") and resp.candidates:
                 cand = resp.candidates[0]
                 if hasattr(cand, "content") and cand.content:
@@ -130,13 +130,13 @@ def generate_from_prompt(prompt: str, api_key: str | None = None) -> tuple[str, 
                             thought_parts.append(part.text)
                         elif hasattr(part, "text") and part.text:
                             text_parts.append(part.text)
-                
+
                 final_text = "".join(text_parts)
                 final_thought = "".join(thought_parts)
-                
+
                 if final_text:
                     return final_text, final_thought
-                
+
                 # If text is empty, check if first part has text (legacy fallback)
                 if hasattr(resp, "text") and resp.text:
                     return resp.text, final_thought

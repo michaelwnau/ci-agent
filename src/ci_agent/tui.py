@@ -163,6 +163,7 @@ class CUTOUT(App):
                         ("CI_playbook", "CI_playbook"),
                         ("CI_price_band", "CI_price_band"),
                         ("CI_patent", "CI_patent"),
+                        ("CI_partner", "CI_partner"),
                     ],
                     value="CI_landscape",
                     id="command_select",
@@ -267,6 +268,7 @@ class CUTOUT(App):
             "CI_compare",
             "CI_landscape",
             "CI_matrix",
+            "CI_partner",
         }
         self.query_one("#criteria_input").display = new_command == "CI_matrix"
         self.query_one("#topic_input").display = new_command == "CI_signals"

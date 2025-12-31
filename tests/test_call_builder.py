@@ -117,3 +117,13 @@ def test_ci_patent_missing_entity():
 def test_unknown_command():
     with pytest.raises(ValueError, match="Unknown cmd: invalid_cmd"):
         build_call("invalid_cmd", entity="foo")
+
+
+def test_ci_partner():
+    prompt = build_call("CI_partner", entities=["CompanyA", "CompanyB"])
+    assert "CI_partner(CompanyA, CompanyB)" in prompt
+
+
+def test_ci_partner_missing_entities():
+    with pytest.raises(ValueError, match="CI_partner requires exactly 2 entities"):
+        build_call("CI_partner", entities=["CompanyA"])

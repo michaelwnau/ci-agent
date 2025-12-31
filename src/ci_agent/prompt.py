@@ -106,6 +106,19 @@ OUTPUT FORMAT:
 * **Strategic Moat**: (Evaluation of how these patents protect their market position).
 * **Note**: If the company has NO registered patents, return ONLY this message: "The company {entity} does not currently have registered patents."
 
+COMMAND: CI_partner(Entity A, Entity B)
+INSTRUCTIONS: Analyze a strategic partnership between two entities.
+OUTPUT FORMAT:
+### Strategic Partnering Report: {Entity A} & {Entity B}
+* **Combined Value Proposition**: (Strictly 2-3 sentences on what they offer together).
+* **Complementary Strengths**:
+    * **{Entity A}**: (What they bring to the table)
+    * **{Entity B}**: (What they bring to the table)
+* **Strategic Alignment / Synergy**: (How they fill each other's gaps).
+* **Differentiation & Inequalities**: (Identification of core differences in technology, market reach, or pricing).
+* **Potential Misalignments & Risks**: (Internal or external factors that could lead to friction).
+* **Analyst Recommendation**: (Proceed, Proceed with Caution, or High Friction).
+
 </function_library>
 
 <interaction_protocol>

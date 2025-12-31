@@ -82,6 +82,11 @@ def build_call(
             raise ValueError("CI_patent requires an entity (single name).")
         return header + f"CI_patent({entity})"
 
+    if cmd == "CI_partner":
+        if not entities_list or len(entities_list) < 2:
+            raise ValueError("CI_partner requires exactly 2 entities.")
+        return header + f"CI_partner({entities_list[0]}, {entities_list[1]})"
+
     raise ValueError(f"Unknown cmd: {cmd}")
 
 

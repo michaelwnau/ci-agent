@@ -19,6 +19,7 @@ def main():
             "CI_playbook",
             "CI_price_band",
             "CI_patent",
+            "CI_partner",
         ],
     )
     ap.add_argument("--entities", nargs="*")

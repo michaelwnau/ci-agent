@@ -148,6 +148,25 @@ async def generate_patent_report(
     return text
 
 
+@mcp.tool()
+async def generate_partner_report(
+    entities: Annotated[list[str], "Two entities to analyze for partnership"],
+    urls: Annotated[list[str] | None, "Up to 3 optional research URLs"] = None,
+    tone: Annotated[str, "Tone of the report"] = "analyst",
+) -> str:
+    """
+    Generate a strategic partnering report between two entities.
+    """
+    prompt = build_call(
+        "CI_partner",
+        entities=entities,
+        urls=urls[:3] if urls else None,
+        tone=tone,
+    )
+    text, _ = generate_from_prompt(prompt)
+    return text
+
+
 def main():
     """Entry point for the MCP server."""
     mcp.run()

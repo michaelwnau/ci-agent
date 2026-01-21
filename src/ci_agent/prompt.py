@@ -106,6 +106,17 @@ OUTPUT FORMAT:
 * **Strategic Moat**: (Evaluation of how these patents protect their market position).
 * **Note**: If the company has NO registered patents, return ONLY this message: "The company {entity} does not currently have registered patents."
 
+COMMAND: CI_spending(entity)
+INSTRUCTIONS: Federal spending analysis.
+OUTPUT FORMAT:
+### Federal Spending Profile: {entity}
+* **Executive Summary**: (2-3 sentences on their government footprint).
+* **Top Agency Customers**: (Bulleted list of agencies funding them).
+* **Core Capabilities (NAICS)**: (Bulleted list of primary industry codes).
+* **Total Obligations**: (Total funded amount).
+* **Strategy Note**: (Evaluation of their reliance on federal contracts).
+
+
 COMMAND: CI_partner(Entity A, Entity B)
 INSTRUCTIONS: Analyze a strategic partnership between two entities.
 OUTPUT FORMAT:

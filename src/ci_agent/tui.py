@@ -163,6 +163,7 @@ class CUTOUT(App):
                         ("CI_playbook", "CI_playbook"),
                         ("CI_price_band", "CI_price_band"),
                         ("CI_patent", "CI_patent"),
+                        ("CI_spending", "CI_spending"),
                         ("CI_partner", "CI_partner"),
                     ],
                     value="CI_landscape",
@@ -263,6 +264,7 @@ class CUTOUT(App):
             "CI_playbook",
             "CI_price_band",
             "CI_patent",
+            "CI_spending",
         }
         self.query_one("#entities_input").display = new_command in {
             "CI_compare",
@@ -485,6 +487,15 @@ class CUTOUT(App):
                 patent_data = await search_patents(self.entity)
                 current_prompt = (
                     f"<patent_search_results>\n{patent_data}\n</patent_search_results>\n\n"
+                    + current_prompt
+                )
+
+            if self.command == "CI_spending":
+                from .usaspending_mcp import search_usaspending
+
+                spending_data = await search_usaspending(self.entity)
+                current_prompt = (
+                    f"<spending_search_results>\n{spending_data}\n</spending_search_results>\n\n"
                     + current_prompt
                 )
 

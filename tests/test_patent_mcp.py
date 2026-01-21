@@ -1,4 +1,5 @@
 import pytest
+
 from ci_agent.patent_search_mcp import mcp
 
 

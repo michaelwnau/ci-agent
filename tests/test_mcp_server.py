@@ -1,4 +1,5 @@
 import pytest
+
 from ci_agent.mcp_server import mcp
 
 

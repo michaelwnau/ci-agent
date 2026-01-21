@@ -20,6 +20,7 @@ def main():
             "CI_price_band",
             "CI_patent",
             "CI_partner",
+            "CI_spending",
         ],
     )
     ap.add_argument("--entities", nargs="*")
@@ -50,6 +51,17 @@ def main():
         patent_data = asyncio.run(search_patents(args.entity))
         user_input = (
             f"<patent_search_results>\n{patent_data}\n</patent_search_results>\n\n" + user_input
+        )
+
+    if args.cmd == "CI_spending":
+        import asyncio
+
+        from ci_agent.usaspending_mcp import search_usaspending
+
+        spending_data = asyncio.run(search_usaspending(args.entity))
+        user_input = (
+            f"<spending_search_results>\n{spending_data}\n</spending_search_results>\n\n"
+            + user_input
         )
 
     result, _ = generate_from_prompt(user_input)

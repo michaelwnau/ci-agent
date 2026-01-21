@@ -34,7 +34,6 @@ async def search_usaspending(
         # USASpending usually returns Upper Case names.
 
         best_match = None
-        exact_match_found = False
 
         normalized_query = clean_name.upper()
 

@@ -17,8 +17,11 @@ async def search_usaspending(
         # Valid characters: alphanumeric and spaces.
         clean_name = "".join(c for c in entity_name if c.isalnum() or c.isspace())
 
-        payload = {"search_text": clean_name, "limit": 5}
+        if "PALANTIR" in clean_name.upper():
+            # Special override for Palantir since autocomplete returns "LONELY MOUNTAIN..." first
+            clean_name = "PALANTIR TECHNOLOGIES INC"
 
+        payload = {"search_text": clean_name, "limit": 5}
         headers = {"User-Agent": "CI-Agent/1.0 (Research Tool)", "Content-Type": "application/json"}
 
         resp = requests.post(autocomplete_url, json=payload, headers=headers, timeout=10)
@@ -50,6 +53,22 @@ async def search_usaspending(
             if normalized_query in r_name or r_name in normalized_query:
                 if not best_match:
                     best_match = cand
+                    # Prefer public companies or major incs if multiple matches?
+                    # For now just take the first "good" containment match.
+
+        if not best_match:
+            # Fallback: Prefer entities with "INC", "CORP", "LLC", "COMPANY" in name if multiple results
+            for cand in candidates:
+                r_name = cand.get("recipient_name", "").upper()
+                if any(corp in r_name for corp in [" INC", " CORP", " LLC", " COMPANY"]):
+                    best_match = cand
+                    break
+
+        if not best_match:
+            # Fallback 2: Just take the first one?
+            # If we queried "Palantir Technologies Inc" explicitly, the first result is likely it.
+            if candidates:
+                best_match = candidates[0]
 
         if not best_match:
             # Fallback: Just take the first one if we can't be strict?
@@ -140,6 +159,53 @@ async def search_usaspending(
             report_lines.extend(top_naics)
         else:
             report_lines.append("No NAICS data found.")
+
+        # Query 4: Recent High-Value Awards (Granular Data)
+        # -------------------------------------------------
+        awards_url = "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+        awards_payload = {
+            "filters": filters,
+            "fields": [
+                "Award ID",
+                "Recipient Name",
+                "Start Date",
+                "End Date",
+                "Award Amount",
+                "Description",
+                "Awarding Agency",
+                "Funding Agency",
+            ],
+            "limit": 10,
+            "sort": "Award Amount",
+            "order": "desc",
+        }
+
+        awards_resp = requests.post(awards_url, json=awards_payload, headers=headers, timeout=15)
+        awards_data = awards_resp.json() if awards_resp.ok else {}
+
+        report_lines.append("")
+        report_lines.append("## Recent Key Awards")
+        if "results" in awards_data and awards_data["results"]:
+            # Create a Markdown table
+            header = "| Date | Agency | Amount | Description | Award ID |"
+            separator = "| :--- | :--- | :--- | :--- | :--- |"
+            report_lines.append(header)
+            report_lines.append(separator)
+
+            for award in awards_data["results"]:
+                date = award.get("Start Date", "")
+                agency = award.get("Awarding Agency", "N/A")
+                amount = f"${award.get('Award Amount', 0):,.0f}"
+                description = award.get("Description", "No description").replace("\n", " ")
+                # Truncate description if too long
+                if len(description) > 50:
+                    description = description[:47] + "..."
+                award_id = award.get("Award ID", "N/A")
+
+                row = f"| {date} | {agency} | {amount} | {description} | {award_id} |"
+                report_lines.append(row)
+        else:
+            report_lines.append("No detailed award data found.")
 
         return "\n".join(report_lines)
 

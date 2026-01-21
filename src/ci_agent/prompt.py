@@ -114,6 +114,7 @@ OUTPUT FORMAT:
 * **Top Agency Customers**: (Bulleted list of agencies funding them).
 * **Core Capabilities (NAICS)**: (Bulleted list of primary industry codes).
 * **Total Obligations**: (Total funded amount).
+* **Key Recent Awards**: (Highlight 3-5 specific contracts from the context, including dates, agencies, amounts, and a brief description of the work).
 * **Strategy Note**: (Evaluation of their reliance on federal contracts).
 
 

@@ -167,6 +167,18 @@ async def generate_partner_report(
     return text
 
 
+@mcp.tool()
+async def search_federal_spending(
+    entity: Annotated[str, "The entity to search USASpending for"],
+) -> str:
+    """
+    Search USASpending.gov for federal contract awards and spending summary for a specific entity.
+    """
+    from ci_agent.usaspending_mcp import search_usaspending
+
+    return await search_usaspending(entity)
+
+
 def main():
     """Entry point for the MCP server."""
     mcp.run()

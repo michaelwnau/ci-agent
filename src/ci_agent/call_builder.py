@@ -87,6 +87,11 @@ def build_call(
             raise ValueError("CI_spending requires an entity (single name).")
         return header + f"CI_spending({entity})"
 
+    if cmd == "CI_all":
+        if not entity:
+            raise ValueError("CI_all requires an entity (single name).")
+        return header + f"CI_all({entity})"
+
     if cmd == "CI_partner":
         if not entities_list or len(entities_list) < 2:
             raise ValueError("CI_partner requires exactly 2 entities.")

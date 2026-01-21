@@ -179,6 +179,39 @@ async def search_federal_spending(
     return await search_usaspending(entity)
 
 
+@mcp.tool()
+async def generate_master_report(
+    entity: Annotated[str, "The entity to generate a comprehensive report for"],
+    tone: Annotated[str, "Tone of the report"] = "analyst",
+) -> str:
+    """
+    Generate a comprehensive master report integrating all competitive intelligence queries (Patents, Spending, SWOT, Playbook).
+    """
+    import asyncio
+
+    from ci_agent.patent_search_mcp import search_patents
+    from ci_agent.usaspending_mcp import search_usaspending
+
+    # Run both searches in parallel
+    patent_data, spending_data = await asyncio.gather(
+        search_patents(entity),
+        search_usaspending(entity),
+    )
+
+    prompt = build_call(
+        "CI_all",
+        entity=entity,
+        tone=tone,
+    )
+    enriched_prompt = (
+        f"<patent_search_results>\n{patent_data}\n</patent_search_results>\n"
+        f"<spending_search_results>\n{spending_data}\n</spending_search_results>\n\n"
+        + prompt
+    )
+    text, _ = generate_from_prompt(enriched_prompt)
+    return text
+
+
 def main():
     """Entry point for the MCP server."""
     mcp.run()

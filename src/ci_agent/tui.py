@@ -165,6 +165,7 @@ class CUTOUT(App):
                         ("CI_patent", "CI_patent"),
                         ("CI_spending", "CI_spending"),
                         ("CI_partner", "CI_partner"),
+                        ("CI_all", "CI_all"),
                     ],
                     value="CI_landscape",
                     id="command_select",
@@ -265,6 +266,7 @@ class CUTOUT(App):
             "CI_price_band",
             "CI_patent",
             "CI_spending",
+            "CI_all",
         }
         self.query_one("#entities_input").display = new_command in {
             "CI_compare",
@@ -399,7 +401,7 @@ class CUTOUT(App):
         """Run the agent."""
         # Validation
         if (
-            self.command in {"CI_section", "CI_summary", "CI_playbook", "CI_price_band"}
+            self.command in {"CI_section", "CI_summary", "CI_playbook", "CI_price_band", "CI_all"}
             and not self.entity
         ):
             self.notify(f"Command '{self.command}' requires an Entity.", severity="error")
@@ -495,6 +497,23 @@ class CUTOUT(App):
 
                 spending_data = await search_usaspending(self.entity)
                 current_prompt = (
+                    f"<spending_search_results>\n{spending_data}\n</spending_search_results>\n\n"
+                    + current_prompt
+                )
+
+            if self.command == "CI_all":
+                import asyncio
+                from .patent_search_mcp import search_patents
+                from .usaspending_mcp import search_usaspending
+
+                # Run both searches in parallel
+                patent_data, spending_data = await asyncio.gather(
+                    search_patents(self.entity),
+                    search_usaspending(self.entity)
+                )
+
+                current_prompt = (
+                    f"<patent_search_results>\n{patent_data}\n</patent_search_results>\n"
                     f"<spending_search_results>\n{spending_data}\n</spending_search_results>\n\n"
                     + current_prompt
                 )

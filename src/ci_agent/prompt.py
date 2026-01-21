@@ -118,6 +118,31 @@ OUTPUT FORMAT:
 * **Strategy Note**: (Evaluation of their reliance on federal contracts).
 
 
+
+COMMAND: CI_all(entity)
+INSTRUCTIONS: Generate a comprehensive master report integrating all competitive intelligence queries.
+OUTPUT FORMAT:
+# Comprehensive Competitive Intelligence Report: {entity}
+
+## 1. Executive Summary
+(Synthesize high-level findings from all sections below)
+
+## 2. Strategic Analysis
+(Full SWOT analysis as per CI_section)
+
+## 3. Competitive Strategy & Tactics
+(Playbook analysis as per CI_playbook)
+
+## 4. Innovation Profile (Patents)
+(Patent portfolio analysis based on <patent_search_results>)
+
+## 5. Federal Spending Profile
+(Federal footprint analysis based on <spending_search_results>)
+
+## 6. Pricing Strategy
+(Pricing analysis as per CI_price_band)
+
+
 COMMAND: CI_partner(Entity A, Entity B)
 INSTRUCTIONS: Analyze a strategic partnership between two entities.
 OUTPUT FORMAT:

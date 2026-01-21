@@ -503,13 +503,13 @@ class CUTOUT(App):
 
             if self.command == "CI_all":
                 import asyncio
+
                 from .patent_search_mcp import search_patents
                 from .usaspending_mcp import search_usaspending
 
                 # Run both searches in parallel
                 patent_data, spending_data = await asyncio.gather(
-                    search_patents(self.entity),
-                    search_usaspending(self.entity)
+                    search_patents(self.entity), search_usaspending(self.entity)
                 )
 
                 current_prompt = (

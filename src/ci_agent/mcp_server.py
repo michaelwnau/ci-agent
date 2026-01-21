@@ -205,8 +205,7 @@ async def generate_master_report(
     )
     enriched_prompt = (
         f"<patent_search_results>\n{patent_data}\n</patent_search_results>\n"
-        f"<spending_search_results>\n{spending_data}\n</spending_search_results>\n\n"
-        + prompt
+        f"<spending_search_results>\n{spending_data}\n</spending_search_results>\n\n" + prompt
     )
     text, _ = generate_from_prompt(enriched_prompt)
     return text
